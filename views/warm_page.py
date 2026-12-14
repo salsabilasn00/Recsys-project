@@ -1,37 +1,47 @@
 """
-[UI TAB WARM-START] Halaman Rekomendasi Katalog Film Aktif (Warm-Start)
-PIC: Ase (Warm-Start Item Recommendation)
+Komponen Baris Rekomendasi "Populer & Cocok Untukmu" (Warm Catalog Movies)
+Menampilkan kartu poster film katalog aktif bergaya platform streaming (MARECFLIX).
 """
 
 import numpy as np
 import streamlit as st
 
+from src.poster_generator import render_movie_poster_bytes
 
-def render_warm_tab(
+
+@st.dialog("Detail film populer", width="medium")
+def show_warm_movie_dialog(movie_row: dict):
+    c1, c2 = st.columns([1, 1.4])
+    with c1:
+        poster = render_movie_poster_bytes(
+            title=movie_row["Judul Film"],
+            genres_str=movie_row["Genre"],
+            year=movie_row["Tahun"],
+            badge_text="POPULER",
+            badge_kind="warm",
+        )
+        st.image(poster, width="stretch", alt=f"Poster film {movie_row['Judul Film']}")
+    with c2:
+        st.subheader(movie_row["Judul Film"])
+        st.markdown(f":orange-badge[Populer • {movie_row['Jumlah Klik Historis']:,} penonton]")
+        st.markdown(f"**Tahun rilis:** {movie_row['Tahun']}")
+        st.markdown(f"**Genre:** {movie_row['Genre'].replace('|', ' • ')}")
+        st.markdown(f"**Skor relevansi:** `{movie_row['Skor Prediksi']:.4f}`")
+        st.caption("Direkomendasikan dari pola penonton lain yang menyukai film-film di riwayat tontonanmu.")
+
+
+def render_warm_row(
     x_u: np.ndarray,
-    selected_mode: str,
-    selected_uid: int,
     warm_engine,
     movies,
     warm_data: dict,
     top_k: int = 10,
+    on_add_watch_callback=None,
 ):
-    st.subheader("🔥 Rekomendasi Film Populer / Katalog Aktif — Warm-Start")
+    st.subheader(":material/local_fire_department: Populer & cocok untukmu")
     st.caption(
-        "Tab ini dikelola oleh **Ase** menggunakan **Warm Leave-One-Out Split (`dataset/ml-1m/warm_split/`)**, "
-        "di mana seluruh item katalog sudah memiliki histori klik pengguna."
+        "Film-film favorit di katalog yang paling sering ditonton bersama dengan riwayat tontonan pilihanmu."
     )
-
-    if getattr(warm_engine, "is_placeholder", False):
-        st.info(
-            "🚧 **Mode Kerangka (Placeholder Warm Engine):** Saat ini menampilkan baseline awal. "
-            "Ase tinggal mengimplementasikan model final Warm-Start (misal MARec Modified SLIM Eq. 10–11 "
-            "atau Multi-VAE Eq. 7) di `src/warm_backbone.py` dan memperkaya tampilan di `views/warm_page.py`."
-        )
-
-    if x_u.sum() == 0:
-        st.warning("Pilih minimal 1 film yang pernah ditonton pengguna di Sidebar kiri untuk melihat rekomendasi.")
-        return
 
     warm_clicks = np.asarray(warm_data["X_train_warm"].sum(axis=0)).flatten()
     rec_df = warm_engine.recommend_warm_items(
@@ -41,12 +51,46 @@ def render_warm_tab(
         top_k=top_k,
     )
 
-    if selected_mode == "User Asli MovieLens" and selected_uid is not None:
-        test_df = warm_data["test_df"]
-        user_test_row = test_df[test_df["UserID"] == selected_uid]
-        if not user_test_row.empty:
-            gt_mid = int(user_test_row.iloc[0]["MovieID"])
-            gt_title = movies.loc[movies["MovieID"] == gt_mid, "TitleRaw"].values[0]
-            st.markdown(f"**🎯 Target Klik Terakhir User (Leave-One-Out Test Ground Truth):** `{gt_title}` (`MovieID={gt_mid}`)")
+    with st.grid(5):
+        for _, row in rec_df.iterrows():
+            row_dict = row.to_dict()
+            mid = int(row_dict["MovieID"])
+            clean_title = str(row_dict["Judul Film"]).split("(")[0].strip()
+            short_title = clean_title if len(clean_title) <= 26 else clean_title[:24] + "…"
+            short_genre = " • ".join(str(row_dict["Genre"]).split("|")[:2])
 
-    st.dataframe(rec_df, use_container_width=True, hide_index=True)
+            with st.container(border=True, height="stretch"):
+                poster_bytes = render_movie_poster_bytes(
+                    title=row_dict["Judul Film"],
+                    genres_str=row_dict["Genre"],
+                    year=row_dict["Tahun"],
+                    badge_text=f"TOP #{row_dict['Rank']} POPULER",
+                    badge_kind="warm",
+                )
+                st.image(
+                    poster_bytes,
+                    width="stretch",
+                    alt=f"Poster film populer {row_dict['Judul Film']}",
+                )
+                st.markdown(f"**{short_title}** ({row_dict['Tahun']})")
+                st.caption(f":orange-badge[{row_dict['Jumlah Klik Historis']:,} penonton]")
+                st.caption(short_genre)
+                st.space("stretch")
+
+                if on_add_watch_callback is not None:
+                    if st.button(
+                        "Tandai ditonton",
+                        key=f"warm_add_{mid}_{row_dict['Rank']}",
+                        icon=":material/playlist_add_check:",
+                        width="stretch",
+                    ):
+                        on_add_watch_callback(row_dict["Judul Film"])
+                        st.rerun()
+                else:
+                    if st.button(
+                        "Detail film",
+                        key=f"warm_detail_{mid}_{row_dict['Rank']}",
+                        icon=":material/info:",
+                        width="stretch",
+                    ):
+                        show_warm_movie_dialog(row_dict)

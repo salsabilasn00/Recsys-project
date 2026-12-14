@@ -17,6 +17,7 @@ def extract_item_embeddings(movies: pd.DataFrame, max_tfidf_features: int = 1000
     """
     Tahap 1 & 2: Preprocessing Fitur Metadata F^(k) -> Embedding Model f^E = I (Identity Function).
     Karena f^E = I (Section 4.3), vektor hasil encoding z^(k) = I(F^(k)) = F^(k).
+    Juga menyimpan encoder (mlb_genre, tfidf, kolom tahun/dekade) untuk encoding film baru real-time.
     """
     # Atribut 1: Genre (Multi-Hot Encoding)
     mlb_genre = MultiLabelBinarizer(sparse_output=False)
@@ -40,7 +41,64 @@ def extract_item_embeddings(movies: pd.DataFrame, max_tfidf_features: int = 1000
         "title": z_title,
         "year": z_year,
         "genre_names": list(mlb_genre.classes_),
+        "encoders": {
+            "mlb_genre": mlb_genre,
+            "tfidf": tfidf,
+            "year_cols": list(year_dummies.columns),
+            "decade_cols": list(decade_dummies.columns),
+        },
     }
+
+
+def compute_new_item_blended_similarity(
+    clean_title: str,
+    genre_list: list,
+    year_int: int,
+    embeddings: dict,
+    delta: float = 5.0,
+    mu_1: tuple = (1.0, 0.25, 0.10),
+    mu_2: tuple = (2.0, 1.5, 0.5),
+) -> np.ndarray:
+    """
+    Menghitung vektor kemiripan metadata gabungan g_{., new} berukuran (|I|,) antara sebuah
+    film baru (0 klik) dengan seluruh film katalog menggunakan Persamaan (4) & (5).
+    """
+    enc = embeddings["encoders"]
+
+    # 1. Encode Genre -> z_new^(1)
+    z1_new = enc["mlb_genre"].transform([genre_list]).astype(np.float32).flatten()
+    Z1 = embeddings["genres"]
+    g1 = (Z1 @ z1_new) / (np.linalg.norm(Z1, axis=1) * np.linalg.norm(z1_new) + delta)
+
+    # 2. Encode Judul TF-IDF -> z_new^(2)
+    z2_new = enc["tfidf"].transform([clean_title]).toarray().astype(np.float32).flatten()
+    Z2 = embeddings["title"]
+    g2 = (Z2 @ z2_new) / (np.linalg.norm(Z2, axis=1) * np.linalg.norm(z2_new) + delta)
+
+    # 3. Encode Tahun & Dekade -> z_new^(3)
+    year_str = str(year_int)
+    decade_str = f"{(int(year_int) // 10) * 10}s"
+    y_vec = np.array([1.0 if c == year_str else 0.0 for c in enc["year_cols"]], dtype=np.float32)
+    d_vec = np.array([1.0 if c == decade_str else 0.0 for c in enc["decade_cols"]], dtype=np.float32)
+    z3_new = np.concatenate([y_vec, d_vec])
+    Z3 = embeddings["year"]
+    g3 = (Z3 @ z3_new) / (np.linalg.norm(Z3, axis=1) * np.linalg.norm(z3_new) + delta)
+
+    g_list = [g1, g2, g3]
+    g_total = np.zeros_like(g1, dtype=np.float32)
+    for k, w in enumerate(mu_1):
+        if w != 0:
+            g_total += w * g_list[k]
+
+    pair_idx = 0
+    for k in range(len(g_list)):
+        for l in range(k + 1, len(g_list)):
+            w = mu_2[pair_idx]
+            if w != 0:
+                g_total += w * (g_list[k] * g_list[l])
+            pair_idx += 1
+
+    return g_total.astype(np.float32)
 
 
 def smoothed_cosine_similarity(z_k: np.ndarray, delta: float = 5.0) -> np.ndarray:
