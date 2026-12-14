@@ -273,7 +273,7 @@ def render_movie_poster_bytes(
     year: str,
     badge_text: str = "",
     badge_kind: str = "new",
-    font_theme: str = "real_poster_v3",
+    font_theme: str = "real_poster_v4",
 ) -> bytes:
     """Mengambil poster asli film (cached di disk) dengan fallback poster editorial rasio 2:3."""
     _ = font_theme
@@ -285,16 +285,18 @@ def render_movie_poster_bytes(
     else:
         img = img.copy()
 
-    # Penanda tipis hanya untuk status nyata (Baru Rilis / Tayang Perdana)
+    # Penanda tegas untuk film baru (Baru Rilis / Tayang Perdana) agar terbaca di atas poster terang maupun gelap
     if badge_text and badge_kind == "new":
         draw = ImageDraw.Draw(img)
-        font_tag = _load_font(12, serif=False, bold=True)
+        font_tag = _load_font(15, serif=False, bold=True)
         tag_text = badge_text.upper()
         bbox = draw.textbbox((0, 0), tag_text, font=font_tag)
-        tw = (bbox[2] - bbox[0]) + 18
-        th = (bbox[3] - bbox[1]) + 10
-        draw.rectangle([16, 16, 16 + tw, 16 + th], fill=(217, 93, 57))
-        draw.text((25, 20), tag_text, fill=(248, 245, 240), font=font_tag)
+        tw = (bbox[2] - bbox[0]) + 24
+        th = (bbox[3] - bbox[1]) + 14
+        # Bayangan tipis untuk kontras pada poster berwarna terang
+        draw.rectangle([16, 16, 16 + tw + 2, 16 + th + 2], fill=(16, 14, 12))
+        draw.rectangle([14, 14, 14 + tw, 14 + th], fill=(217, 68, 38), outline=(255, 228, 214), width=1)
+        draw.text((26, 20), tag_text, fill=(255, 252, 248), font=font_tag)
 
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=90)

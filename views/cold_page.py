@@ -139,8 +139,7 @@ def render_cold_row(
                     ):
                         show_cold_movie_dialog(row_dict)
 
-    # Drawer evaluasi teknis tersembunyi di bawah agar tampilan utama tetap murni seperti Netflix
-    with st.expander(":material/query_stats: Detail teknis model & metrik evaluasi Cold-Start (untuk presentasi)"):
+    with st.expander("Detail model dan evaluasi Cold-Start"):
         if selected_mode == "Profil penonton MovieLens" and selected_uid is not None:
             u_idx = selected_uid - 1
             gt_indices = set(cold_split["X_test_cold"][u_idx].indices)

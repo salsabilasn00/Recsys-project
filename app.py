@@ -148,6 +148,53 @@ html, body, [class*="css"] {
     line-height: 1.35;
     margin: 0 0 0.5rem 0;
 }
+.mf-new-flag {
+    display: inline-block;
+    background: #D94426;
+    color: #FFFBF7;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.14rem 0.45rem;
+    border-radius: 3px;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+}
+.mf-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 0.65rem 0 0.75rem 0;
+}
+.mf-detail-cell {
+    background: #1B1916;
+    border: 1px solid #2B2824;
+    border-radius: 5px;
+    padding: 0.45rem 0.6rem;
+}
+.mf-detail-label {
+    color: #9E988E;
+    font-size: 0.7rem;
+    margin-bottom: 0.15rem;
+}
+.mf-detail-value {
+    color: #F2EFE9;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+.mf-detail-synopsis {
+    color: #DDD7CD;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0.45rem 0 0.6rem 0;
+}
+.mf-detail-reason-box {
+    background: #1B1916;
+    border: 1px solid #2B2824;
+    border-radius: 5px;
+    padding: 0.6rem 0.75rem;
+    margin-top: 0.35rem;
+}
 .mf-watched-chips {
     display: flex;
     flex-wrap: wrap;

@@ -28,7 +28,7 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
     genres_clean = " / ".join(str(movie_row["Genre"]).split("|"))
     poster_tag = "Tayang perdana" if is_live else ("" if is_warm else "Baru rilis")
 
-    c1, c2 = st.columns([0.9, 1.7], gap="large")
+    c1, c2 = st.columns([0.85, 1.85], gap="medium")
     with c1:
         poster = render_movie_poster_bytes(
             title=movie_row["Judul Film"],
@@ -40,54 +40,48 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
         st.image(poster, width="stretch", alt=f"Poster film {norm_title}")
 
     with c2:
-        status_label = (
-            f"{movie_row['Jumlah Klik Historis']:,} penonton di katalog"
-            if is_warm
-            else ("Tayang perdana hari ini (0 penonton)" if is_live else "Baru rilis di katalog (0 penonton)")
-        )
-        st.markdown(
-            f"<div class='mf-kicker'>{movie_row['MatchPct']}% cocok · {status_label}</div>",
-            unsafe_allow_html=True,
-        )
-        st.markdown(
-            f"<h2 class='mf-spotlight-title'>{norm_title} <span class='mf-year'>({year})</span></h2>",
-            unsafe_allow_html=True,
-        )
-        st.markdown(f"<p class='mf-meta-line'>{genres_clean}</p>", unsafe_allow_html=True)
+        if is_warm:
+            header_meta = f"<div class='mf-kicker'>{movie_row['MatchPct']}% cocok · {movie_row['Jumlah Klik Historis']:,} penonton</div>"
+        elif is_live:
+            header_meta = f"<div><span class='mf-new-flag'>TAYANG PERDANA</span><span class='mf-kicker'>{movie_row['MatchPct']}% cocok · 0 penonton</span></div>"
+        else:
+            header_meta = f"<div><span class='mf-new-flag'>BARU RILIS</span><span class='mf-kicker'>{movie_row['MatchPct']}% cocok · 0 penonton</span></div>"
 
         synopsis = "" if is_live else fetch_movie_synopsis(movie_row["Judul Film"], year)
-        if synopsis:
-            st.markdown(synopsis)
-        else:
-            st.caption(
-                f"Film bergenre {genres_clean.lower()} rilisan tahun {year}."
-            )
+        if not synopsis:
+            synopsis = f"Film bergenre {genres_clean.lower()} rilisan tahun {year}."
 
-        st.divider()
-
-        m1, m2 = st.columns(2)
-        with m1:
-            st.caption("Tahun dan era")
-            st.markdown(f"**{year}** ({decade})")
-            st.caption("ID katalog MovieLens")
-            st.markdown(f"**#{movie_row['MovieID']}**" if not is_live else "**Rilis baru (live)**")
-        with m2:
-            st.caption("Skor prediksi sistem")
-            st.markdown(f"**{movie_row['Skor Prediksi']:.4f}** (peringkat #{movie_row['Rank']})")
-            st.caption("Penonton historis")
-            st.markdown(f"**{movie_row['Jumlah Klik Historis']:,} penonton**")
-
-        st.divider()
-        st.markdown("**Kenapa direkomendasikan untukmu**")
-        st.caption(movie_row["Alasan"])
-
+        katalog_val = "Rilis baru" if is_live else f"#{movie_row['MovieID']}"
         related = movie_row.get("RelatedWatched", [])
-        if related:
-            chips = "".join(f"<span class='mf-chip'>{t}</span>" for t in related)
-            st.markdown(f"<div class='mf-watched-chips'>{chips}</div>", unsafe_allow_html=True)
+        chips_html = (
+            "<div class='mf-watched-chips'>"
+            + "".join(f"<span class='mf-chip'>{t}</span>" for t in related)
+            + "</div>"
+            if related
+            else ""
+        )
+
+        st.markdown(
+            f"{header_meta}"
+            f"<h2 class='mf-spotlight-title' style='margin-top:0.25rem'>{norm_title} <span class='mf-year'>({year})</span></h2>"
+            f"<p class='mf-meta-line'>{genres_clean}</p>"
+            f"<p class='mf-detail-synopsis'>{synopsis}</p>"
+            f"<div class='mf-detail-grid'>"
+            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Tahun / Era</div><div class='mf-detail-value'>{year} ({decade})</div></div>"
+            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Penonton</div><div class='mf-detail-value'>{movie_row['Jumlah Klik Historis']:,}</div></div>"
+            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Skor / Rank</div><div class='mf-detail-value'>{movie_row['Skor Prediksi']:.2f} (#{movie_row['Rank']})</div></div>"
+            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Katalog</div><div class='mf-detail-value'>{katalog_val}</div></div>"
+            f"</div>"
+            f"<div class='mf-detail-reason-box'>"
+            f"<div class='mf-detail-label'>Alasan rekomendasi</div>"
+            f"<div style='color:#F2EFE9;font-size:0.86rem;font-weight:500'>{movie_row['Alasan']}</div>"
+            f"{chips_html}"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
         if is_warm and on_add_watch_callback is not None:
-            st.space("small")
+            st.markdown("<div style='height:0.5rem'></div>", unsafe_allow_html=True)
             if st.button(
                 "Tandai sudah ditonton",
                 key=f"dlg_add_{movie_row['MovieID']}",
@@ -295,15 +289,13 @@ def render_unified_row(
             )
             st.image(poster_bytes, width=210, alt=f"Poster pilihan utama {lead['Judul Film']}")
         with s_body:
-            status_line = (
-                f"{lead['Jumlah Klik Historis']:,} penonton"
-                if lead_is_warm
-                else ("Tayang perdana hari ini" if lead_is_live else "Baru rilis di katalog")
-            )
-            st.markdown(
-                f"<div class='mf-kicker'>Pilihan utama · {lead['MatchPct']}% cocok · {status_line}</div>",
-                unsafe_allow_html=True,
-            )
+            if lead_is_warm:
+                lead_kicker = f"<div class='mf-kicker'>Pilihan utama · {lead['MatchPct']}% cocok · {lead['Jumlah Klik Historis']:,} penonton</div>"
+            elif lead_is_live:
+                lead_kicker = f"<div class='mf-kicker'><span class='mf-new-flag'>TAYANG PERDANA</span>Pilihan utama · {lead['MatchPct']}% cocok</div>"
+            else:
+                lead_kicker = f"<div class='mf-kicker'><span class='mf-new-flag'>BARU RILIS</span>Pilihan utama · {lead['MatchPct']}% cocok</div>"
+            st.markdown(lead_kicker, unsafe_allow_html=True)
             st.markdown(
                 f"<h2 class='mf-spotlight-title'>{lead_title} <span class='mf-year'>({lead['Tahun']})</span></h2>",
                 unsafe_allow_html=True,
@@ -356,11 +348,12 @@ def render_unified_row(
                 short_genre = " / ".join(str(row_dict["Genre"]).split("|")[:2])
                 poster_tag = "Tayang perdana" if is_live else ("" if is_warm else "Baru rilis")
 
-                status_text = (
-                    f"{row_dict['Jumlah Klik Historis']:,} penonton"
-                    if is_warm
-                    else ("Tayang perdana" if is_live else "Baru rilis")
-                )
+                if is_warm:
+                    meta_line_html = f"<div class='mf-card-meta'>{row_dict['MatchPct']}% cocok · {row_dict['Jumlah Klik Historis']:,} penonton</div>"
+                elif is_live:
+                    meta_line_html = f"<div class='mf-card-meta'><span class='mf-new-flag'>TAYANG PERDANA</span>{row_dict['MatchPct']}% cocok</div>"
+                else:
+                    meta_line_html = f"<div class='mf-card-meta'><span class='mf-new-flag'>BARU RILIS</span>{row_dict['MatchPct']}% cocok</div>"
 
                 with col:
                     with st.container(border=True, height="stretch"):
@@ -378,7 +371,7 @@ def render_unified_row(
                         )
                         st.markdown(
                             f"<div class='mf-card-title'>{short_title} ({row_dict['Tahun']})</div>"
-                            f"<div class='mf-card-meta'>{row_dict['MatchPct']}% cocok · {status_text}</div>"
+                            f"{meta_line_html}"
                             f"<div class='mf-card-meta'>{short_genre}</div>"
                             f"<div class='mf-card-reason'>{row_dict['Alasan']}</div>",
                             unsafe_allow_html=True,
@@ -411,9 +404,8 @@ def render_unified_row(
                             ):
                                 show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
 
-    # Drawer tersembunyi khusus presentasi (terstruktur 3 tab agar mudah dijelaskan ke dosen)
     st.space("small")
-    with st.expander("Detail teknis model dan evaluasi (untuk presentasi)"):
+    with st.expander("Detail model dan evaluasi"):
         tab_flow, tab_loo, tab_bench = st.tabs([
             "Alur rekomendasi saat ini",
             "Inspeksi evaluasi LOO (Warm-Start)",

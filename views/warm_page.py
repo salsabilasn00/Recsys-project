@@ -2,7 +2,7 @@
 Komponen Baris Rekomendasi "Populer & Cocok Untukmu" (Warm Catalog Movies)
 PIC: Ase (Warm-Start Item Recommendation — MARec Modified SLIM, Eq. 10 & 11)
 Menampilkan kartu poster film katalog aktif bergaya platform streaming (MARECFLIX)
-beserta drawer detail teknis & evaluasi Leave-One-Out untuk presentasi.
+beserta detail model dan evaluasi Leave-One-Out.
 """
 
 import numpy as np
@@ -103,8 +103,7 @@ def render_warm_row(
                         ):
                             show_warm_movie_dialog(row_dict)
 
-    # Drawer evaluasi teknis tersembunyi di bawah agar tampilan utama tetap bersih seperti Netflix
-    with st.expander(":material/query_stats: Detail teknis model & metrik evaluasi Warm-Start (untuk presentasi)"):
+    with st.expander("Detail model dan evaluasi Warm-Start"):
         st.caption(
             f"Backbone: **MARec Modified SLIM Closed-Form (Eq. 10 & 11)** | "
             f"Parameter resmi MovieLens 1M: `w0={warm_engine.w0}`, `w1={warm_engine.w1}`, "
