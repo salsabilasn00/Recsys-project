@@ -1,0 +1,1001 @@
+UserID,Rank,MovieID,Title,Genres,PredictedScore,IsGroundTruthHit
+1,1,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,315.8259,0
+1,2,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,297.0289,0
+1,3,2096,Sleeping Beauty (1959),Animation|Children's|Musical,294.3705,0
+1,4,2078,"Jungle Book, The (1967)",Animation|Children's|Comedy|Musical,288.0593,0
+1,5,2294,Antz (1998),Animation|Children's,278.2911,1
+1,6,2876,Thumbelina (1994),Animation|Children's,274.9763,0
+1,7,2123,All Dogs Go to Heaven (1989),Animation|Children's,262.747,0
+1,8,2137,Charlotte's Web (1973),Animation|Children's,255.0223,0
+1,9,3615,Dinosaur (2000),Animation|Children's,248.4666,0
+1,10,1031,Bedknobs and Broomsticks (1971),Adventure|Children's|Musical,221.4473,0
+2,1,969,"African Queen, The (1951)",Action|Adventure|Romance|War,376.5694,0
+2,2,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,370.4682,0
+2,3,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,364.0708,0
+2,4,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,361.015,0
+2,5,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,358.1215,0
+2,6,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,348.9997,0
+2,7,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,348.7614,0
+2,8,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,346.106,0
+2,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,343.3338,0
+2,10,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,342.3823,0
+3,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,285.599,0
+3,2,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,269.5096,1
+3,3,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,264.381,0
+3,4,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,258.8284,0
+3,5,303,"Quick and the Dead, The (1995)",Action|Adventure|Western,258.3368,0
+3,6,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,256.3417,0
+3,7,2642,Superman III (1983),Action|Adventure|Sci-Fi,253.0319,0
+3,8,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,248.8671,0
+3,9,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,248.6048,0
+3,10,2133,Adventures in Babysitting (1987),Adventure|Comedy,244.3015,0
+4,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,214.4465,0
+4,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,208.3846,0
+4,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,188.2766,0
+4,4,3576,"Hidden, The (1987)",Action|Horror|Sci-Fi,153.3342,0
+4,5,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,152.4407,0
+4,6,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,141.448,0
+4,7,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,141.254,0
+4,8,2530,Beneath the Planet of the Apes (1970),Action|Sci-Fi,141.1412,0
+4,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,140.0617,0
+4,10,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,137.2673,0
+5,1,464,Hard Target (1993),Action|Adventure|Crime|Thriller,226.6723,0
+5,2,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,225.0134,0
+5,3,1499,Anaconda (1997),Action|Adventure|Thriller,216.1944,0
+5,4,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,209.6064,0
+5,5,2812,In Too Deep (1999),Action|Thriller,207.772,0
+5,6,798,Daylight (1996),Action|Adventure|Thriller,207.1877,0
+5,7,349,Clear and Present Danger (1994),Action|Adventure|Thriller,204.3676,0
+5,8,547,Surviving the Game (1994),Action|Adventure|Thriller,201.8104,0
+5,9,1100,Days of Thunder (1990),Action|Romance,183.9305,0
+5,10,1687,"Jackal, The (1997)",Action|Thriller,181.7643,0
+6,1,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,267.8782,1
+6,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,232.4737,1
+6,3,1031,Bedknobs and Broomsticks (1971),Adventure|Children's|Musical,187.2561,0
+6,4,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,183.4956,0
+6,5,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,179.5542,0
+6,6,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,177.0084,0
+6,7,2078,"Jungle Book, The (1967)",Animation|Children's|Comedy|Musical,173.338,0
+6,8,2872,Excalibur (1981),Action|Drama|Fantasy|Romance,169.9939,0
+6,9,2077,"Journey of Natty Gann, The (1985)",Adventure|Children's,168.0983,0
+6,10,2096,Sleeping Beauty (1959),Animation|Children's|Musical,167.4692,0
+7,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,242.1345,0
+7,2,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,215.787,0
+7,3,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,198.7732,0
+7,4,1499,Anaconda (1997),Action|Adventure|Thriller,196.8609,0
+7,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,196.0007,0
+7,6,349,Clear and Present Danger (1994),Action|Adventure|Thriller,187.9639,1
+7,7,547,Surviving the Game (1994),Action|Adventure|Thriller,187.4717,0
+7,8,798,Daylight (1996),Action|Adventure|Thriller,187.4612,0
+7,9,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,186.0343,0
+7,10,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,175.7816,0
+8,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,279.5201,0
+8,2,1499,Anaconda (1997),Action|Adventure|Thriller,274.8849,0
+8,3,798,Daylight (1996),Action|Adventure|Thriller,264.5629,0
+8,4,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,260.308,0
+8,5,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,259.6501,0
+8,6,464,Hard Target (1993),Action|Adventure|Crime|Thriller,250.6603,0
+8,7,349,Clear and Present Danger (1994),Action|Adventure|Thriller,249.2212,1
+8,8,168,First Knight (1995),Action|Adventure|Drama|Romance,248.9937,0
+8,9,1100,Days of Thunder (1990),Action|Romance,248.56,0
+8,10,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,246.6213,0
+9,1,464,Hard Target (1993),Action|Adventure|Crime|Thriller,152.0077,0
+9,2,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,146.9023,0
+9,3,6,Heat (1995),Action|Crime|Thriller,132.9857,0
+9,4,745,"Close Shave, A (1995)",Animation|Comedy|Thriller,127.0227,1
+9,5,1499,Anaconda (1997),Action|Adventure|Thriller,125.6273,0
+9,6,2812,In Too Deep (1999),Action|Thriller,125.4019,0
+9,7,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,124.7561,0
+9,8,2561,True Crime (1999),Crime|Thriller,123.585,0
+9,9,798,Daylight (1996),Action|Adventure|Thriller,117.8493,0
+9,10,547,Surviving the Game (1994),Action|Adventure|Thriller,115.3926,0
+10,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1186.3561,0
+10,2,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1148.9773,1
+10,3,2642,Superman III (1983),Action|Adventure|Sci-Fi,1083.655,0
+10,4,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,1053.3229,0
+10,5,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,982.549,0
+10,6,2037,Candleshoe (1977),Adventure|Children's|Comedy,982.5389,0
+10,7,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,978.0652,0
+10,8,2077,"Journey of Natty Gann, The (1985)",Adventure|Children's,957.9474,1
+10,9,2968,Time Bandits (1981),Adventure|Fantasy|Sci-Fi,951.0101,1
+10,10,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,935.8882,1
+11,1,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,141.4657,0
+11,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,135.6032,0
+11,3,2257,No Small Affair (1984),Comedy|Romance,124.7061,0
+11,4,3501,Murphy's Romance (1985),Comedy|Romance,116.8852,0
+11,5,2349,Mona Lisa (1986),Comedy|Thriller,115.0127,0
+11,6,2133,Adventures in Babysitting (1987),Adventure|Comedy,106.1602,0
+11,7,1265,Groundhog Day (1993),Comedy|Romance,104.6852,1
+11,8,415,Another Stakeout (1993),Comedy|Thriller,103.5117,0
+11,9,539,Sleepless in Seattle (1993),Comedy|Romance,102.6825,0
+11,10,499,Mr. Wonderful (1993),Comedy|Romance,102.6603,0
+12,1,1377,Batman Returns (1992),Action|Adventure|Comedy|Crime,67.6453,0
+12,2,464,Hard Target (1993),Action|Adventure|Crime|Thriller,61.8244,0
+12,3,3588,"King of Marvin Gardens, The (1972)",Crime|Drama,53.9978,0
+12,4,3717,Gone in 60 Seconds (2000),Action|Crime,53.2483,0
+12,5,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,47.7035,0
+12,6,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,46.5416,0
+12,7,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,41.4816,0
+12,8,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,41.4085,0
+12,9,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,41.2978,0
+12,10,6,Heat (1995),Action|Crime|Thriller,41.2608,0
+13,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,952.6659,1
+13,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,895.0485,0
+13,3,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,826.7712,1
+13,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,782.0843,0
+13,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,777.2836,0
+13,6,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,775.475,0
+13,7,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,769.3469,0
+13,8,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,766.9022,0
+13,9,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,764.3541,0
+13,10,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,718.2089,0
+14,1,3448,"Good Morning, Vietnam (1987)",Comedy|Drama|War,27.5998,0
+14,2,3501,Murphy's Romance (1985),Comedy|Romance,27.1017,0
+14,3,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,26.913,0
+14,4,1290,Some Kind of Wonderful (1987),Drama|Romance,25.6941,0
+14,5,2812,In Too Deep (1999),Action|Thriller,25.6274,0
+14,6,2257,No Small Affair (1984),Comedy|Romance,25.0041,0
+14,7,2130,Atlantic City (1980),Crime|Drama|Romance,24.3402,0
+14,8,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,24.0026,0
+14,9,2713,Lake Placid (1999),Horror|Thriller,23.6897,0
+14,10,2719,"Haunting, The (1999)",Horror|Thriller,23.6599,0
+15,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,518.826,0
+15,2,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,483.9869,0
+15,3,1499,Anaconda (1997),Action|Adventure|Thriller,476.6373,0
+15,4,464,Hard Target (1993),Action|Adventure|Crime|Thriller,471.4106,0
+15,5,798,Daylight (1996),Action|Adventure|Thriller,458.3287,0
+15,6,547,Surviving the Game (1994),Action|Adventure|Thriller,451.4119,0
+15,7,349,Clear and Present Danger (1994),Action|Adventure|Thriller,446.4677,0
+15,8,2812,In Too Deep (1999),Action|Thriller,426.8425,0
+15,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,388.1713,0
+15,10,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,387.3145,0
+16,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,79.6305,0
+16,2,3175,Galaxy Quest (1999),Adventure|Comedy|Sci-Fi,69.5814,1
+16,3,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,68.934,0
+16,4,303,"Quick and the Dead, The (1995)",Action|Adventure|Western,64.257,0
+16,5,2642,Superman III (1983),Action|Adventure|Sci-Fi,63.7284,0
+16,6,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,63.2178,0
+16,7,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,62.6969,0
+16,8,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,62.1735,0
+16,9,168,First Knight (1995),Action|Adventure|Drama|Romance,61.6988,0
+16,10,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,60.8793,0
+17,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1040.1517,1
+17,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,1002.7859,0
+17,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,994.004,1
+17,4,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,914.0347,0
+17,5,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,912.155,0
+17,6,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,894.5044,0
+17,7,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,872.014,0
+17,8,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,847.1118,0
+17,9,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,836.5411,1
+17,10,2530,Beneath the Planet of the Apes (1970),Action|Sci-Fi,813.381,0
+18,1,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,1435.1016,0
+18,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1220.7213,0
+18,3,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1212.309,0
+18,4,2077,"Journey of Natty Gann, The (1985)",Adventure|Children's,1196.035,0
+18,5,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,1187.1329,1
+18,6,2642,Superman III (1983),Action|Adventure|Sci-Fi,1153.8629,0
+18,7,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,1144.207,0
+18,8,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,1143.2161,0
+18,9,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,1138.6525,1
+18,10,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,1119.6252,0
+19,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,995.0529,1
+19,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,928.0549,0
+19,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,844.4686,1
+19,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,791.4214,0
+19,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,778.3129,0
+19,6,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,777.0826,0
+19,7,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,769.6673,0
+19,8,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,764.1236,1
+19,9,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,755.1301,0
+19,10,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,710.6921,0
+20,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,159.3811,0
+20,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,150.4802,0
+20,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,142.566,0
+20,4,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,119.6981,0
+20,5,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,118.3053,0
+20,6,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,117.6365,0
+20,7,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,115.6115,0
+20,8,3576,"Hidden, The (1987)",Action|Horror|Sci-Fi,110.6709,0
+20,9,405,Highlander III: The Sorcerer (1994),Action|Sci-Fi,107.2167,0
+20,10,2530,Beneath the Planet of the Apes (1970),Action|Sci-Fi,106.8966,0
+21,1,2642,Superman III (1983),Action|Adventure|Sci-Fi,78.0517,0
+21,2,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,77.269,0
+21,3,2294,Antz (1998),Animation|Children's,71.7186,1
+21,4,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,69.7815,1
+21,5,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,66.3957,0
+21,6,2876,Thumbelina (1994),Animation|Children's,66.3951,0
+21,7,3615,Dinosaur (2000),Animation|Children's,61.7068,0
+21,8,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,61.418,0
+21,9,2123,All Dogs Go to Heaven (1989),Animation|Children's,61.1506,0
+21,10,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,60.2356,0
+22,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,893.1978,1
+22,2,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,844.3492,1
+22,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,826.1235,1
+22,4,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,807.1829,1
+22,5,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,803.3227,0
+22,6,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,783.9067,1
+22,7,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,772.7786,0
+22,8,2642,Superman III (1983),Action|Adventure|Sci-Fi,769.291,0
+22,9,1499,Anaconda (1997),Action|Adventure|Thriller,755.1612,0
+22,10,547,Surviving the Game (1994),Action|Adventure|Thriller,719.4882,0
+23,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1221.798,0
+23,2,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1214.3717,1
+23,3,2642,Superman III (1983),Action|Adventure|Sci-Fi,1170.3899,1
+23,4,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,1075.1588,1
+23,5,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,1059.4061,0
+23,6,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,1041.0112,1
+23,7,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1011.9923,0
+23,8,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,992.5087,0
+23,9,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,943.4888,1
+23,10,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,942.5782,0
+24,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,514.166,1
+24,2,2133,Adventures in Babysitting (1987),Adventure|Comedy,395.8588,0
+24,3,3501,Murphy's Romance (1985),Comedy|Romance,365.3101,0
+24,4,2257,No Small Affair (1984),Comedy|Romance,347.8959,0
+24,5,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,336.3906,0
+24,6,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,330.5895,0
+24,7,3521,Mystery Train (1989),Comedy|Crime|Drama,319.2014,0
+24,8,1395,Tin Men (1987),Comedy|Drama,314.8212,0
+24,9,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,314.5185,0
+24,10,1273,Down by Law (1986),Comedy|Drama,313.0335,0
+25,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,507.7495,1
+25,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,451.7589,0
+25,3,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,435.9307,0
+25,4,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,427.6685,0
+25,5,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,392.1369,0
+25,6,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,384.339,1
+25,7,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,379.4138,1
+25,8,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,375.476,0
+25,9,3175,Galaxy Quest (1999),Adventure|Comedy|Sci-Fi,363.0998,1
+25,10,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,337.6928,1
+26,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,943.491,1
+26,2,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,848.9684,0
+26,3,3501,Murphy's Romance (1985),Comedy|Romance,673.9161,1
+26,4,2257,No Small Affair (1984),Comedy|Romance,665.919,0
+26,5,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,641.1923,1
+26,6,1378,Young Guns (1988),Action|Comedy|Western,641.0441,0
+26,7,2133,Adventures in Babysitting (1987),Adventure|Comedy,586.6973,0
+26,8,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,574.8286,0
+26,9,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,557.8478,0
+26,10,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,551.9547,1
+27,1,2987,Who Framed Roger Rabbit? (1988),Adventure|Animation|Film-Noir,131.5681,1
+27,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,129.6619,0
+27,3,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,121.9519,0
+27,4,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,120.3529,0
+27,5,3153,"7th Voyage of Sinbad, The (1958)",Action|Adventure|Fantasy,119.449,0
+27,6,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,119.0965,0
+27,7,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,118.0541,0
+27,8,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,117.5646,0
+27,9,2968,Time Bandits (1981),Adventure|Fantasy|Sci-Fi,117.1909,0
+27,10,3364,"Asphalt Jungle, The (1950)",Crime|Film-Noir,110.1898,1
+28,1,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,226.4735,0
+28,2,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,215.4295,0
+28,3,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,207.1161,0
+28,4,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,203.3649,0
+28,5,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,201.2542,0
+28,6,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,199.5841,0
+28,7,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,193.6333,0
+28,8,2642,Superman III (1983),Action|Adventure|Sci-Fi,190.297,0
+28,9,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,175.9778,0
+28,10,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,175.1539,0
+29,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,642.5509,1
+29,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,619.4703,0
+29,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,579.0492,1
+29,4,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,552.2109,1
+29,5,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,519.2403,1
+29,6,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,516.2971,0
+29,7,969,"African Queen, The (1951)",Action|Adventure|Romance|War,504.1446,1
+29,8,3137,"Sea Wolves, The (1980)",Action|War,503.0615,0
+29,9,2402,Rambo: First Blood Part II (1985),Action|War,501.4232,0
+29,10,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,496.8278,0
+30,1,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,64.3732,0
+30,2,1748,Dark City (1998),Film-Noir|Sci-Fi|Thriller,60.5474,0
+30,3,2232,Cube (1997),Sci-Fi|Thriller,58.1462,0
+30,4,286,Nemesis 2: Nebula (1995),Action|Sci-Fi|Thriller,54.3246,0
+30,5,1645,"Devil's Advocate, The (1997)",Crime|Horror|Mystery|Thriller,51.2478,0
+30,6,3663,Puppet Master 4 (1993),Horror|Sci-Fi|Thriller,51.1121,0
+30,7,1644,I Know What You Did Last Summer (1997),Horror|Mystery|Thriller,48.9222,0
+30,8,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,48.1307,0
+30,9,1306,Until the End of the World (Bis ans Ende der Welt) (1991),Drama|Sci-Fi,45.7005,0
+30,10,1805,Wild Things (1998),Crime|Drama|Mystery|Thriller,44.4408,0
+31,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,443.0922,0
+31,2,2133,Adventures in Babysitting (1987),Adventure|Comedy,375.7858,0
+31,3,3501,Murphy's Romance (1985),Comedy|Romance,368.9181,0
+31,4,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,365.7476,0
+31,5,1378,Young Guns (1988),Action|Comedy|Western,351.9959,0
+31,6,2257,No Small Affair (1984),Comedy|Romance,351.9222,0
+31,7,2380,Police Academy 3: Back in Training (1986),Comedy,323.7056,0
+31,8,3608,Pee-wee's Big Adventure (1985),Comedy,322.1328,1
+31,9,3041,Meatballs Part II (1984),Comedy,316.8232,0
+31,10,2408,Cocoon: The Return (1988),Comedy|Sci-Fi,316.005,0
+32,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,166.5256,0
+32,2,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,158.5054,0
+32,3,286,Nemesis 2: Nebula (1995),Action|Sci-Fi|Thriller,150.9068,0
+32,4,2232,Cube (1997),Sci-Fi|Thriller,147.3895,0
+32,5,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,145.1563,0
+32,6,1748,Dark City (1998),Film-Noir|Sci-Fi|Thriller,144.9539,0
+32,7,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,132.5614,0
+32,8,3663,Puppet Master 4 (1993),Horror|Sci-Fi|Thriller,125.7925,0
+32,9,2812,In Too Deep (1999),Action|Thriller,125.073,0
+32,10,464,Hard Target (1993),Action|Adventure|Crime|Thriller,122.0149,0
+33,1,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,814.7465,1
+33,2,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,723.037,0
+33,3,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,699.0791,0
+33,4,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,684.8205,0
+33,5,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,673.6584,1
+33,6,2642,Superman III (1983),Action|Adventure|Sci-Fi,670.2122,0
+33,7,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,652.6387,0
+33,8,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,627.5122,0
+33,9,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,604.3383,1
+33,10,464,Hard Target (1993),Action|Adventure|Crime|Thriller,578.8474,0
+34,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,546.2704,1
+34,2,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,482.2002,0
+34,3,3501,Murphy's Romance (1985),Comedy|Romance,474.0523,0
+34,4,2257,No Small Affair (1984),Comedy|Romance,463.6926,0
+34,5,2133,Adventures in Babysitting (1987),Adventure|Comedy,422.1144,1
+34,6,2380,Police Academy 3: Back in Training (1986),Comedy,378.5444,1
+34,7,1378,Young Guns (1988),Action|Comedy|Western,372.5027,0
+34,8,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,362.3686,1
+34,9,2151,"Gods Must Be Crazy II, The (1989)",Comedy,360.8861,0
+34,10,2382,Police Academy 5: Assignment: Miami Beach (1988),Comedy,359.4363,1
+35,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,388.5171,0
+35,2,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,362.2934,1
+35,3,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,310.8301,0
+35,4,2872,Excalibur (1981),Action|Drama|Fantasy|Romance,301.9863,0
+35,5,3501,Murphy's Romance (1985),Comedy|Romance,290.2078,1
+35,6,2257,No Small Affair (1984),Comedy|Romance,276.3105,0
+35,7,1380,Grease (1978),Comedy|Musical|Romance,259.6096,1
+35,8,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,256.7879,0
+35,9,1378,Young Guns (1988),Action|Comedy|Western,253.4868,0
+35,10,1290,Some Kind of Wonderful (1987),Drama|Romance,243.7841,0
+36,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,992.4716,1
+36,2,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,980.69,1
+36,3,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,965.4853,1
+36,4,2642,Superman III (1983),Action|Adventure|Sci-Fi,944.4608,0
+36,5,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,910.7959,1
+36,6,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,910.7734,0
+36,7,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,872.8313,0
+36,8,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,869.7394,0
+36,9,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,853.8539,0
+36,10,286,Nemesis 2: Nebula (1995),Action|Sci-Fi|Thriller,757.8791,0
+37,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,220.8453,1
+37,2,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,165.9873,0
+37,3,969,"African Queen, The (1951)",Action|Adventure|Romance|War,156.6983,0
+37,4,2872,Excalibur (1981),Action|Drama|Fantasy|Romance,154.6825,0
+37,5,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,154.6558,1
+37,6,3501,Murphy's Romance (1985),Comedy|Romance,147.3996,0
+37,7,168,First Knight (1995),Action|Adventure|Drama|Romance,147.1604,0
+37,8,2257,No Small Affair (1984),Comedy|Romance,146.7248,0
+37,9,1100,Days of Thunder (1990),Action|Romance,136.8057,0
+37,10,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,130.3805,0
+38,1,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,214.5807,0
+38,2,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,195.9799,0
+38,3,1912,Out of Sight (1998),Action|Crime|Romance,193.0699,0
+38,4,1100,Days of Thunder (1990),Action|Romance,180.791,0
+38,5,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,179.4257,0
+38,6,168,First Knight (1995),Action|Adventure|Drama|Romance,175.3855,0
+38,7,1057,Everyone Says I Love You (1996),Comedy|Musical|Romance,171.6543,0
+38,8,1265,Groundhog Day (1993),Comedy|Romance,169.6453,0
+38,9,539,Sleepless in Seattle (1993),Comedy|Romance,166.0571,1
+38,10,499,Mr. Wonderful (1993),Comedy|Romance,165.6818,0
+39,1,2812,In Too Deep (1999),Action|Thriller,106.8289,0
+39,2,2294,Antz (1998),Animation|Children's,88.7582,0
+39,3,3175,Galaxy Quest (1999),Adventure|Comedy|Sci-Fi,88.3766,1
+39,4,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,86.7404,0
+39,5,2876,Thumbelina (1994),Animation|Children's,84.5591,0
+39,6,2828,Dudley Do-Right (1999),Children's|Comedy,84.2399,0
+39,7,2893,Plunkett & MaCleane (1999),Action|Drama,83.4341,0
+39,8,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,82.6566,0
+39,9,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,79.9764,0
+39,10,2965,"Omega Code, The (1999)",Action,75.9736,0
+40,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,610.1381,1
+40,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,570.6638,0
+40,3,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,564.7147,1
+40,4,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,542.2877,1
+40,5,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,526.2271,1
+40,6,969,"African Queen, The (1951)",Action|Adventure|Romance|War,522.1171,1
+40,7,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,500.2497,1
+40,8,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,497.1566,0
+40,9,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,477.8065,0
+40,10,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,462.3186,0
+41,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,93.5811,0
+41,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,89.2386,0
+41,3,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,83.7029,0
+41,4,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,82.5891,0
+41,5,969,"African Queen, The (1951)",Action|Adventure|Romance|War,81.5968,0
+41,6,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,80.764,0
+41,7,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,77.2147,0
+41,8,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,74.7874,0
+41,9,2968,Time Bandits (1981),Adventure|Fantasy|Sci-Fi,73.539,0
+41,10,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,72.9358,0
+42,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1604.0731,1
+42,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,1518.8563,1
+42,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1366.3584,1
+42,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1274.189,1
+42,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,1249.0078,0
+42,6,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,1200.1967,0
+42,7,2968,Time Bandits (1981),Adventure|Fantasy|Sci-Fi,1174.7484,1
+42,8,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,1160.1293,1
+42,9,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,1139.3641,1
+42,10,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1126.6614,1
+43,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,64.0863,0
+43,2,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,63.627,0
+43,3,3501,Murphy's Romance (1985),Comedy|Romance,59.2218,0
+43,4,2257,No Small Affair (1984),Comedy|Romance,53.8446,0
+43,5,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,52.3878,0
+43,6,2133,Adventures in Babysitting (1987),Adventure|Comedy,41.7592,0
+43,7,1378,Young Guns (1988),Action|Comedy|Western,39.9014,0
+43,8,2812,In Too Deep (1999),Action|Thriller,38.1768,0
+43,9,2491,Simply Irresistible (1999),Comedy|Romance,36.6926,0
+43,10,3608,Pee-wee's Big Adventure (1985),Comedy,36.2061,0
+44,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,754.0797,1
+44,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,730.3431,0
+44,3,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,695.1407,1
+44,4,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,689.796,0
+44,5,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,672.3521,0
+44,6,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,646.6441,0
+44,7,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,640.2175,0
+44,8,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,637.3343,1
+44,9,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,634.8828,0
+44,10,2968,Time Bandits (1981),Adventure|Fantasy|Sci-Fi,613.8184,1
+45,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,673.6531,1
+45,2,3501,Murphy's Romance (1985),Comedy|Romance,634.2133,1
+45,3,2257,No Small Affair (1984),Comedy|Romance,623.204,0
+45,4,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,565.0741,1
+45,5,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,515.3489,1
+45,6,2133,Adventures in Babysitting (1987),Adventure|Comedy,448.1137,0
+45,7,3516,"Bell, Book and Candle (1958)",Comedy|Romance,427.0307,1
+45,8,1265,Groundhog Day (1993),Comedy|Romance,418.9255,1
+45,9,499,Mr. Wonderful (1993),Comedy|Romance,416.7919,0
+45,10,539,Sleepless in Seattle (1993),Comedy|Romance,415.2819,1
+46,1,1995,Poltergeist II: The Other Side (1986),Horror|Thriller,123.2772,0
+46,2,2992,Rawhead Rex (1986),Horror|Thriller,117.7291,0
+46,3,2121,Cujo (1983),Horror|Thriller,115.8203,0
+46,4,2122,Children of the Corn (1984),Horror|Thriller,115.6636,0
+46,5,1347,"Nightmare on Elm Street, A (1984)",Horror,108.5494,1
+46,6,1644,I Know What You Did Last Summer (1997),Horror|Mystery|Thriller,101.1825,1
+46,7,2717,Ghostbusters II (1989),Comedy|Horror,100.2859,0
+46,8,2456,"Fly II, The (1989)",Horror|Sci-Fi,99.5496,0
+46,9,2713,Lake Placid (1999),Horror|Thriller,98.5612,0
+46,10,2279,Urban Legend (1998),Horror|Thriller,97.7159,0
+47,1,3588,"King of Marvin Gardens, The (1972)",Crime|Drama,46.5578,0
+47,2,2130,Atlantic City (1980),Crime|Drama|Romance,45.6543,0
+47,3,1912,Out of Sight (1998),Action|Crime|Romance,39.0203,0
+47,4,6,Heat (1995),Action|Crime|Thriller,34.7449,0
+47,5,1686,Red Corner (1997),Crime|Thriller,33.1765,0
+47,6,1925,Wings (1927),Drama|Romance|War,32.9664,0
+47,7,3724,Coming Home (1978),Drama|War,32.6765,0
+47,8,464,Hard Target (1993),Action|Adventure|Crime|Thriller,32.6255,0
+47,9,2561,True Crime (1999),Crime|Thriller,32.4209,0
+47,10,50,"Usual Suspects, The (1995)",Crime|Thriller,32.1705,0
+48,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1768.7832,1
+48,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1732.4769,1
+48,3,2642,Superman III (1983),Action|Adventure|Sci-Fi,1672.8005,1
+48,4,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,1664.5985,0
+48,5,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1534.5625,1
+48,6,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,1519.243,0
+48,7,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,1514.2247,1
+48,8,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,1461.6782,0
+48,9,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,1446.3933,0
+48,10,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1436.764,1
+49,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,556.1118,1
+49,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,546.1201,0
+49,3,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,539.6286,0
+49,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,496.0002,0
+49,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,493.1761,0
+49,6,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,490.89,0
+49,7,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,481.8971,0
+49,8,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,478.799,0
+49,9,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,474.8099,0
+49,10,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,450.8295,0
+50,1,3719,Love's Labour's Lost (2000),Comedy|Romance,59.9259,0
+50,2,3536,Keeping the Faith (2000),Comedy|Romance,59.6679,0
+50,3,3225,Down to You (2000),Comedy|Romance,59.6679,0
+50,4,3615,Dinosaur (2000),Animation|Children's,57.198,0
+50,5,3893,Nurse Betty (2000),Comedy|Thriller,56.6277,0
+50,6,3912,Beautiful (2000),Comedy|Drama,55.7484,0
+50,7,3299,Hanging Up (2000),Comedy|Drama,55.4201,0
+50,8,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,52.399,0
+50,9,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,51.9188,0
+50,10,3851,I'm the One That I Want (2000),Comedy,50.434,0
+51,1,745,"Close Shave, A (1995)",Animation|Comedy|Thriller,63.5223,0
+51,2,3893,Nurse Betty (2000),Comedy|Thriller,52.792,0
+51,3,295,"Pyromaniac's Love Story, A (1995)",Comedy|Romance,49.911,0
+51,4,3719,Love's Labour's Lost (2000),Comedy|Romance,48.1289,0
+51,5,3225,Down to You (2000),Comedy|Romance,46.6705,0
+51,6,3536,Keeping the Faith (2000),Comedy|Romance,46.6705,0
+51,7,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,43.8962,0
+51,8,1732,"Big Lebowski, The (1998)",Comedy|Crime|Mystery|Thriller,42.911,0
+51,9,513,Radioland Murders (1994),Comedy|Mystery|Romance,41.454,0
+51,10,2491,Simply Irresistible (1999),Comedy|Romance,41.0321,0
+52,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,469.033,0
+52,2,1499,Anaconda (1997),Action|Adventure|Thriller,463.9087,0
+52,3,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,455.6023,0
+52,4,798,Daylight (1996),Action|Adventure|Thriller,451.5363,0
+52,5,349,Clear and Present Danger (1994),Action|Adventure|Thriller,434.0322,1
+52,6,547,Surviving the Game (1994),Action|Adventure|Thriller,431.963,0
+52,7,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,431.9034,0
+52,8,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,406.907,0
+52,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,404.7706,0
+52,10,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,402.9185,0
+53,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1593.699,1
+53,2,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1588.6654,1
+53,3,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,1542.3325,0
+53,4,2642,Superman III (1983),Action|Adventure|Sci-Fi,1534.7285,1
+53,5,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,1477.9194,1
+53,6,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1407.2832,1
+53,7,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,1377.217,0
+53,8,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,1343.1882,0
+53,9,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,1276.8203,1
+53,10,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1255.5343,0
+54,1,3601,"Castaway Cowboy, The (1974)",Comedy|Western,117.3526,0
+54,2,1080,Monty Python's Life of Brian (1979),Comedy,116.1291,0
+54,3,3607,One Little Indian (1973),Comedy|Drama|Western,114.0147,0
+54,4,1292,Being There (1979),Comedy,106.7754,1
+54,5,3814,Love and Death (1975),Comedy,105.5089,0
+54,6,2923,Citizen's Band (a.k.a. Handle with Care) (1977),Comedy,104.6183,0
+54,7,2016,"Apple Dumpling Gang Rides Again, The (1979)",Children's|Comedy|Western,104.3432,0
+54,8,1278,Young Frankenstein (1974),Comedy|Horror,89.973,1
+54,9,3501,Murphy's Romance (1985),Comedy|Romance,85.9825,0
+54,10,1380,Grease (1978),Comedy|Musical|Romance,85.5064,0
+55,1,161,Crimson Tide (1995),Drama|Thriller|War,58.2501,0
+55,2,2876,Thumbelina (1994),Animation|Children's,58.0447,0
+55,3,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,57.7306,0
+55,4,2294,Antz (1998),Animation|Children's,56.247,0
+55,5,745,"Close Shave, A (1995)",Animation|Comedy|Thriller,49.1459,0
+55,6,3615,Dinosaur (2000),Animation|Children's,45.243,0
+55,7,2096,Sleeping Beauty (1959),Animation|Children's|Musical,44.6741,0
+55,8,3053,"Messenger: The Story of Joan of Arc, The (1999)",Drama|War,43.7685,0
+55,9,151,Rob Roy (1995),Drama|Romance|War,42.0498,0
+55,10,2123,All Dogs Go to Heaven (1989),Animation|Children's,42.0304,0
+56,1,6,Heat (1995),Action|Crime|Thriller,124.5332,1
+56,2,745,"Close Shave, A (1995)",Animation|Comedy|Thriller,122.3335,0
+56,3,1732,"Big Lebowski, The (1998)",Comedy|Crime|Mystery|Thriller,116.6861,0
+56,4,2561,True Crime (1999),Crime|Thriller,111.0586,0
+56,5,464,Hard Target (1993),Action|Adventure|Crime|Thriller,108.7221,0
+56,6,1686,Red Corner (1997),Crime|Thriller,108.0436,0
+56,7,2812,In Too Deep (1999),Action|Thriller,107.7256,0
+56,8,50,"Usual Suspects, The (1995)",Crime|Thriller,101.037,1
+56,9,2273,Rush Hour (1998),Action|Thriller,100.953,0
+56,10,2058,"Negotiator, The (1998)",Action|Thriller,100.8133,0
+57,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,117.5477,0
+57,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,113.3004,0
+57,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,107.5133,0
+57,4,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,104.4659,1
+57,5,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,103.5773,0
+57,6,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,101.3551,0
+57,7,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,100.2493,1
+57,8,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,98.7789,0
+57,9,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,97.9241,0
+57,10,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,96.4728,0
+58,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1932.395,1
+58,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,1833.5396,1
+58,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1688.958,1
+58,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1567.6649,1
+58,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,1533.5128,0
+58,6,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,1442.6753,1
+58,7,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1414.0328,1
+58,8,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,1405.9214,0
+58,9,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,1346.3916,0
+58,10,3576,"Hidden, The (1987)",Action|Horror|Sci-Fi,1323.3187,0
+59,1,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,393.0477,0
+59,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,361.2257,1
+59,3,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,348.6107,0
+59,4,3501,Murphy's Romance (1985),Comedy|Romance,337.6486,0
+59,5,2130,Atlantic City (1980),Crime|Drama|Romance,321.2374,0
+59,6,2257,No Small Affair (1984),Comedy|Romance,311.0414,0
+59,7,969,"African Queen, The (1951)",Action|Adventure|Romance|War,303.8238,1
+59,8,1380,Grease (1978),Comedy|Musical|Romance,298.223,1
+59,9,2872,Excalibur (1981),Action|Drama|Fantasy|Romance,295.3789,0
+59,10,1290,Some Kind of Wonderful (1987),Drama|Romance,295.0113,0
+60,1,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,331.0799,0
+60,2,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,322.7484,0
+60,3,1499,Anaconda (1997),Action|Adventure|Thriller,307.8238,0
+60,4,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,301.2206,1
+60,5,303,"Quick and the Dead, The (1995)",Action|Adventure|Western,298.1088,0
+60,6,547,Surviving the Game (1994),Action|Adventure|Thriller,298.0195,0
+60,7,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,295.7386,0
+60,8,349,Clear and Present Danger (1994),Action|Adventure|Thriller,294.6572,0
+60,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,294.0639,0
+60,10,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,293.5609,0
+61,1,3623,Mission: Impossible 2 (2000),Action|Thriller,135.1689,1
+61,2,3793,X-Men (2000),Action|Sci-Fi,130.5299,1
+61,3,3946,Get Carter (2000),Action|Drama|Thriller,129.2669,0
+61,4,3578,Gladiator (2000),Action|Drama,109.4877,1
+61,5,3717,Gone in 60 Seconds (2000),Action|Crime,107.5147,0
+61,6,3893,Nurse Betty (2000),Comedy|Thriller,106.204,0
+61,7,3452,Romeo Must Die (2000),Action|Romance,105.8603,1
+61,8,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,88.7861,0
+61,9,2642,Superman III (1983),Action|Adventure|Sci-Fi,88.0372,0
+61,10,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,85.5433,0
+62,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,980.4498,1
+62,2,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,942.8472,1
+62,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,867.9485,0
+62,4,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,855.3403,1
+62,5,2642,Superman III (1983),Action|Adventure|Sci-Fi,824.7016,0
+62,6,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,754.1995,0
+62,7,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,729.5396,0
+62,8,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,677.779,0
+62,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,667.8812,0
+62,10,1378,Young Guns (1988),Action|Comedy|Western,664.996,0
+63,1,2812,In Too Deep (1999),Action|Thriller,189.4705,0
+63,2,2719,"Haunting, The (1999)",Horror|Thriller,163.2805,0
+63,3,2713,Lake Placid (1999),Horror|Thriller,162.7456,1
+63,4,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,147.9721,1
+63,5,2446,In Dreams (1999),Thriller,144.8842,0
+63,6,839,"Crow: City of Angels, The (1996)",Action|Thriller,124.776,0
+63,7,2273,Rush Hour (1998),Action|Thriller,124.4372,0
+63,8,1792,U.S. Marshalls (1998),Action|Thriller,123.9866,0
+63,9,2058,"Negotiator, The (1998)",Action|Thriller,123.9866,0
+63,10,1687,"Jackal, The (1997)",Action|Thriller,120.6297,0
+64,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,116.5895,0
+64,2,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,109.7356,0
+64,3,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,108.2499,0
+64,4,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,107.2441,0
+64,5,2642,Superman III (1983),Action|Adventure|Sci-Fi,107.0759,0
+64,6,1499,Anaconda (1997),Action|Adventure|Thriller,105.5211,0
+64,7,547,Surviving the Game (1994),Action|Adventure|Thriller,104.7441,0
+64,8,798,Daylight (1996),Action|Adventure|Thriller,104.7008,0
+64,9,349,Clear and Present Danger (1994),Action|Adventure|Thriller,104.3298,0
+64,10,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,101.2965,0
+65,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,504.1807,1
+65,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,483.7183,0
+65,3,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,467.351,1
+65,4,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,456.2758,1
+65,5,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,447.8916,0
+65,6,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,446.9487,0
+65,7,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,444.3567,1
+65,8,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,423.6772,0
+65,9,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,415.0468,0
+65,10,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,414.2565,0
+66,1,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,97.3349,0
+66,2,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,83.9062,0
+66,3,3448,"Good Morning, Vietnam (1987)",Comedy|Drama|War,81.2658,0
+66,4,3137,"Sea Wolves, The (1980)",Action|War,80.9885,0
+66,5,1204,Lawrence of Arabia (1962),Adventure|War,80.3691,0
+66,6,2402,Rambo: First Blood Part II (1985),Action|War,77.6869,0
+66,7,3441,Red Dawn (1984),Action|War,76.9382,0
+66,8,897,For Whom the Bell Tolls (1943),Adventure|War,76.3391,0
+66,9,2077,"Journey of Natty Gann, The (1985)",Adventure|Children's,76.2151,0
+66,10,969,"African Queen, The (1951)",Action|Adventure|Romance|War,73.2384,0
+67,1,3724,Coming Home (1978),Drama|War,100.6515,0
+67,2,3448,"Good Morning, Vietnam (1987)",Comedy|Drama|War,100.2055,0
+67,3,3062,"Longest Day, The (1962)",Action|Drama|War,96.5537,0
+67,4,969,"African Queen, The (1951)",Action|Adventure|Romance|War,90.3972,0
+67,5,3521,Mystery Train (1989),Comedy|Crime|Drama,88.6694,0
+67,6,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,86.8121,0
+67,7,3519,Force 10 from Navarone (1978),Action|War,84.8188,0
+67,8,3588,"King of Marvin Gardens, The (1972)",Crime|Drama,84.2378,0
+67,9,2411,Rocky IV (1985),Action|Drama,81.1974,0
+67,10,2130,Atlantic City (1980),Crime|Drama|Romance,79.4576,0
+68,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,154.0431,0
+68,2,3501,Murphy's Romance (1985),Comedy|Romance,145.2012,0
+68,3,2257,No Small Affair (1984),Comedy|Romance,139.1705,0
+68,4,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,132.0587,0
+68,5,2133,Adventures in Babysitting (1987),Adventure|Comedy,129.4114,0
+68,6,1378,Young Guns (1988),Action|Comedy|Western,129.2039,0
+68,7,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,126.2868,0
+68,8,3608,Pee-wee's Big Adventure (1985),Comedy,120.4011,1
+68,9,2382,Police Academy 5: Assignment: Miami Beach (1988),Comedy,116.4341,0
+68,10,2796,Funny Farm (1988),Comedy,115.2759,0
+69,1,1094,"Crying Game, The (1992)",Drama|Romance|War,53.3178,0
+69,2,151,Rob Roy (1995),Drama|Romance|War,45.9541,0
+69,3,3053,"Messenger: The Story of Joan of Arc, The (1999)",Drama|War,40.8782,0
+69,4,2943,Indochine (1992),Drama|Romance,40.2458,1
+69,5,3528,"Prince of Tides, The (1991)",Drama|Romance,40.1765,0
+69,6,1398,In Love and War (1996),Romance|War,39.793,0
+69,7,2175,Déjà Vu (1997),Drama|Romance,39.7372,0
+69,8,446,Farewell My Concubine (1993),Drama|Romance,38.5534,1
+69,9,1357,Shine (1996),Drama|Romance,37.8871,1
+69,10,1043,To Gillian on Her 37th Birthday (1996),Drama|Romance,37.8871,0
+70,1,2812,In Too Deep (1999),Action|Thriller,94.9623,0
+70,2,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,90.0086,0
+70,3,2294,Antz (1998),Animation|Children's,88.9777,0
+70,4,2876,Thumbelina (1994),Animation|Children's,83.9925,0
+70,5,2828,Dudley Do-Right (1999),Children's|Comedy,79.4154,1
+70,6,745,"Close Shave, A (1995)",Animation|Comedy|Thriller,76.6953,0
+70,7,3615,Dinosaur (2000),Animation|Children's,76.5096,0
+70,8,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,73.0979,0
+70,9,2096,Sleeping Beauty (1959),Animation|Children's|Musical,69.8081,0
+70,10,2078,"Jungle Book, The (1967)",Animation|Children's|Comedy|Musical,68.009,0
+71,1,2642,Superman III (1983),Action|Adventure|Sci-Fi,92.6199,0
+71,2,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,86.5798,0
+71,3,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,85.4312,0
+71,4,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,80.1616,0
+71,5,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,79.6239,0
+71,6,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,78.9018,0
+71,7,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,77.1281,0
+71,8,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,76.3355,0
+71,9,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,74.1438,0
+71,10,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,73.259,0
+72,1,1377,Batman Returns (1992),Action|Adventure|Comedy|Crime,65.5961,0
+72,2,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,54.4692,0
+72,3,2879,Operation Condor (Feiying gaiwak) (1990),Action|Adventure|Comedy,53.4991,0
+72,4,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,50.0531,0
+72,5,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,49.9161,0
+72,6,3358,Defending Your Life (1991),Comedy|Romance,48.4501,0
+72,7,368,Maverick (1994),Action|Comedy|Western,48.3721,0
+72,8,499,Mr. Wonderful (1993),Comedy|Romance,46.4411,0
+72,9,539,Sleepless in Seattle (1993),Comedy|Romance,46.3807,0
+72,10,1265,Groundhog Day (1993),Comedy|Romance,46.2096,0
+73,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1243.7506,1
+73,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,1148.3794,0
+73,3,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1142.8579,1
+73,4,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,1128.4534,0
+73,5,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,1068.172,1
+73,6,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1033.9393,0
+73,7,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,1027.428,1
+73,8,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,1025.4177,0
+73,9,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1013.1277,0
+73,10,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,997.6942,1
+74,1,1645,"Devil's Advocate, The (1997)",Crime|Horror|Mystery|Thriller,160.4963,0
+74,2,1732,"Big Lebowski, The (1998)",Comedy|Crime|Mystery|Thriller,151.8018,1
+74,3,1805,Wild Things (1998),Crime|Drama|Mystery|Thriller,149.062,0
+74,4,3364,"Asphalt Jungle, The (1950)",Crime|Film-Noir,119.8013,0
+74,5,6,Heat (1995),Action|Crime|Thriller,118.0736,0
+74,6,1686,Red Corner (1997),Crime|Thriller,117.8729,0
+74,7,2561,True Crime (1999),Crime|Thriller,112.4915,0
+74,8,464,Hard Target (1993),Action|Adventure|Crime|Thriller,111.7094,0
+74,9,50,"Usual Suspects, The (1995)",Crime|Thriller,111.6839,1
+74,10,3850,Whatever Happened to Aunt Alice? (1969),Crime|Thriller,108.005,0
+75,1,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,1116.355,1
+75,2,2294,Antz (1998),Animation|Children's,1070.1598,1
+75,3,2876,Thumbelina (1994),Animation|Children's,1066.4425,0
+75,4,2096,Sleeping Beauty (1959),Animation|Children's|Musical,1008.2883,1
+75,5,2137,Charlotte's Web (1973),Animation|Children's,1005.7355,1
+75,6,2078,"Jungle Book, The (1967)",Animation|Children's|Comedy|Musical,994.093,1
+75,7,2123,All Dogs Go to Heaven (1989),Animation|Children's,991.5927,1
+75,8,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,989.2452,0
+75,9,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,975.074,1
+75,10,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,974.5422,0
+76,1,6,Heat (1995),Action|Crime|Thriller,139.5392,0
+76,2,464,Hard Target (1993),Action|Adventure|Crime|Thriller,136.4377,0
+76,3,3623,Mission: Impossible 2 (2000),Action|Thriller,134.1912,1
+76,4,2812,In Too Deep (1999),Action|Thriller,127.4355,0
+76,5,3946,Get Carter (2000),Action|Drama|Thriller,125.4822,1
+76,6,3717,Gone in 60 Seconds (2000),Action|Crime,122.7095,1
+76,7,2561,True Crime (1999),Crime|Thriller,122.5611,0
+76,8,1805,Wild Things (1998),Crime|Drama|Mystery|Thriller,116.9528,0
+76,9,1732,"Big Lebowski, The (1998)",Comedy|Crime|Mystery|Thriller,116.1066,0
+76,10,1645,"Devil's Advocate, The (1997)",Crime|Horror|Mystery|Thriller,112.6312,0
+77,1,2812,In Too Deep (1999),Action|Thriller,71.8378,0
+77,2,2719,"Haunting, The (1999)",Horror|Thriller,61.3699,0
+77,3,2713,Lake Placid (1999),Horror|Thriller,60.8216,0
+77,4,2446,In Dreams (1999),Thriller,57.331,0
+77,5,2914,Molly (1999),Comedy|Drama,55.6775,0
+77,6,3407,"Carriers Are Waiting, The (Les Convoyeurs Attendent) (1999)",Comedy|Drama,54.9473,0
+77,7,3410,Soft Fruit (1999),Comedy|Drama,54.832,0
+77,8,2893,Plunkett & MaCleane (1999),Action|Drama,52.4255,0
+77,9,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,48.7726,0
+77,10,2718,Drop Dead Gorgeous (1999),Comedy,47.6382,0
+78,1,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,339.0851,1
+78,2,2078,"Jungle Book, The (1967)",Animation|Children's|Comedy|Musical,320.0551,1
+78,3,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,311.6976,0
+78,4,2096,Sleeping Beauty (1959),Animation|Children's|Musical,303.441,1
+78,5,1031,Bedknobs and Broomsticks (1971),Adventure|Children's|Musical,229.0285,1
+78,6,2876,Thumbelina (1994),Animation|Children's,213.5369,0
+78,7,3725,American Pop (1981),Animation|Musical,210.5596,0
+78,8,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,208.6291,0
+78,9,1057,Everyone Says I Love You (1996),Comedy|Musical|Romance,203.5491,1
+78,10,2294,Antz (1998),Animation|Children's,201.6408,0
+79,1,1645,"Devil's Advocate, The (1997)",Crime|Horror|Mystery|Thriller,137.8553,0
+79,2,1805,Wild Things (1998),Crime|Drama|Mystery|Thriller,122.6779,0
+79,3,1732,"Big Lebowski, The (1998)",Comedy|Crime|Mystery|Thriller,121.1515,0
+79,4,1644,I Know What You Did Last Summer (1997),Horror|Mystery|Thriller,108.6426,0
+79,5,335,"Underneath, The (1995)",Mystery|Thriller,108.3414,0
+79,6,1460,That Darn Cat! (1997),Children's|Comedy|Mystery,96.1681,0
+79,7,931,Spellbound (1945),Mystery|Romance|Thriller,94.3735,0
+79,8,513,Radioland Murders (1994),Comedy|Mystery|Romance,89.6033,0
+79,9,517,Rising Sun (1993),Action|Drama|Mystery,89.3215,0
+79,10,1689,"Man Who Knew Too Little, The (1997)",Comedy|Mystery,88.7094,0
+80,1,2092,"Return of Jafar, The (1993)",Animation|Children's|Musical,220.615,0
+80,2,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,206.5232,0
+80,3,2294,Antz (1998),Animation|Children's,197.713,1
+80,4,2876,Thumbelina (1994),Animation|Children's,195.2878,0
+80,5,2096,Sleeping Beauty (1959),Animation|Children's|Musical,175.4804,0
+80,6,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,171.6555,0
+80,7,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,171.3408,0
+80,8,1826,Barney's Great Adventure (1998),Adventure|Children's,169.8778,0
+80,9,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,165.0368,0
+80,10,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,164.0607,0
+81,1,2662,"War of the Worlds, The (1953)",Action|Sci-Fi|War,170.3588,0
+81,2,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,168.9804,0
+81,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,165.3209,0
+81,4,3137,"Sea Wolves, The (1980)",Action|War,152.2597,0
+81,5,541,Blade Runner (1982),Film-Noir|Sci-Fi,148.6549,0
+81,6,3441,Red Dawn (1984),Action|War,147.9121,0
+81,7,2402,Rambo: First Blood Part II (1985),Action|War,146.2657,0
+81,8,3519,Force 10 from Navarone (1978),Action|War,145.0193,0
+81,9,3372,"Bridge at Remagen, The (1969)",Action|War,142.1816,0
+81,10,1748,Dark City (1998),Film-Noir|Sci-Fi|Thriller,140.5096,0
+82,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,559.8671,0
+82,2,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,520.4687,0
+82,3,286,Nemesis 2: Nebula (1995),Action|Sci-Fi|Thriller,494.6406,0
+82,4,1499,Anaconda (1997),Action|Adventure|Thriller,417.5147,0
+82,5,547,Surviving the Game (1994),Action|Adventure|Thriller,405.147,0
+82,6,798,Daylight (1996),Action|Adventure|Thriller,404.5731,0
+82,7,2812,In Too Deep (1999),Action|Thriller,402.7504,0
+82,8,2827,"Astronaut's Wife, The (1999)",Sci-Fi|Thriller,401.6818,0
+82,9,2232,Cube (1997),Sci-Fi|Thriller,400.7597,0
+82,10,349,Clear and Present Danger (1994),Action|Adventure|Thriller,397.2482,1
+83,1,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,465.5566,0
+83,2,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,454.2302,0
+83,3,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,443.9558,1
+83,4,2173,"Navigator: A Mediaeval Odyssey, The (1988)",Adventure|Fantasy|Sci-Fi,439.4229,0
+83,5,2968,Time Bandits (1981),Adventure|Fantasy|Sci-Fi,427.527,1
+83,6,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,394.5748,0
+83,7,3153,"7th Voyage of Sinbad, The (1958)",Action|Adventure|Fantasy,390.9316,0
+83,8,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,358.4688,0
+83,9,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,352.2407,0
+83,10,2077,"Journey of Natty Gann, The (1985)",Adventure|Children's,348.2313,0
+84,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,270.2713,0
+84,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,261.2021,0
+84,3,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,228.7623,0
+84,4,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,213.2608,0
+84,5,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,206.3465,1
+84,6,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,205.2436,0
+84,7,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,204.569,0
+84,8,969,"African Queen, The (1951)",Action|Adventure|Romance|War,203.4938,0
+84,9,3137,"Sea Wolves, The (1980)",Action|War,202.1618,0
+84,10,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,200.7997,0
+85,1,3946,Get Carter (2000),Action|Drama|Thriller,78.9981,0
+85,2,3623,Mission: Impossible 2 (2000),Action|Thriller,65.2603,0
+85,3,3513,Rules of Engagement (2000),Drama|Thriller,63.5389,0
+85,4,3893,Nurse Betty (2000),Comedy|Thriller,60.2258,0
+85,5,3578,Gladiator (2000),Action|Drama,57.9374,1
+85,6,3912,Beautiful (2000),Comedy|Drama,53.2824,0
+85,7,3299,Hanging Up (2000),Comedy|Drama,53.2727,1
+85,8,3798,What Lies Beneath (2000),Thriller,47.0216,0
+85,9,3797,"In Crowd, The (2000)",Thriller,46.7771,0
+85,10,3452,Romeo Must Die (2000),Action|Romance,44.9726,0
+86,1,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,284.6913,0
+86,2,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,256.8743,0
+86,3,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,235.7011,0
+86,4,1826,Barney's Great Adventure (1998),Adventure|Children's,235.3475,0
+86,5,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,234.0156,0
+86,6,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,233.2212,0
+86,7,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,226.9546,0
+86,8,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,225.8074,0
+86,9,303,"Quick and the Dead, The (1995)",Action|Adventure|Western,219.8078,0
+86,10,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,215.2111,0
+87,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,329.5818,0
+87,2,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,321.9483,1
+87,3,2642,Superman III (1983),Action|Adventure|Sci-Fi,318.3026,0
+87,4,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,307.2004,0
+87,5,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,297.4109,0
+87,6,969,"African Queen, The (1951)",Action|Adventure|Romance|War,291.598,0
+87,7,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,290.4944,0
+87,8,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,289.9039,0
+87,9,3137,"Sea Wolves, The (1980)",Action|War,272.662,0
+87,10,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,272.3684,0
+88,1,3448,"Good Morning, Vietnam (1987)",Comedy|Drama|War,164.7906,0
+88,2,2926,Hairspray (1988),Comedy|Drama,139.8744,0
+88,3,1273,Down by Law (1986),Comedy|Drama,139.4033,0
+88,4,1395,Tin Men (1987),Comedy|Drama,136.4631,0
+88,5,3308,"Flamingo Kid, The (1984)",Comedy|Drama,134.4234,0
+88,6,1217,Ran (1985),Drama|War,130.7263,0
+88,7,3521,Mystery Train (1989),Comedy|Crime|Drama,130.1515,0
+88,8,3543,Diner (1982),Comedy|Drama,129.4456,0
+88,9,2750,Radio Days (1987),Comedy|Drama,128.1633,0
+88,10,3251,Agnes of God (1985),Drama|Mystery,112.8477,0
+89,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,55.1966,0
+89,2,2402,Rambo: First Blood Part II (1985),Action|War,48.8346,0
+89,3,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,48.7602,0
+89,4,3137,"Sea Wolves, The (1980)",Action|War,47.6962,0
+89,5,3448,"Good Morning, Vietnam (1987)",Comedy|Drama|War,47.1123,0
+89,6,3441,Red Dawn (1984),Action|War,46.8911,0
+89,7,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,46.8279,0
+89,8,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,42.7305,0
+89,9,1378,Young Guns (1988),Action|Comedy|Western,42.4552,0
+89,10,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,41.2409,0
+90,1,464,Hard Target (1993),Action|Adventure|Crime|Thriller,554.9543,0
+90,2,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,547.276,0
+90,3,1499,Anaconda (1997),Action|Adventure|Thriller,538.5883,0
+90,4,798,Daylight (1996),Action|Adventure|Thriller,515.7363,0
+90,5,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,511.3834,1
+90,6,547,Surviving the Game (1994),Action|Adventure|Thriller,508.3258,0
+90,7,349,Clear and Present Danger (1994),Action|Adventure|Thriller,504.4355,0
+90,8,2812,In Too Deep (1999),Action|Thriller,484.192,0
+90,9,1377,Batman Returns (1992),Action|Adventure|Comedy|Crime,455.8065,1
+90,10,6,Heat (1995),Action|Crime|Thriller,443.9674,0
+91,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,125.3369,0
+91,2,3501,Murphy's Romance (1985),Comedy|Romance,105.3897,0
+91,3,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,104.4506,0
+91,4,1378,Young Guns (1988),Action|Comedy|Western,104.3163,0
+91,5,2257,No Small Affair (1984),Comedy|Romance,102.084,0
+91,6,2133,Adventures in Babysitting (1987),Adventure|Comedy,99.5009,0
+91,7,2382,Police Academy 5: Assignment: Miami Beach (1988),Comedy,88.7776,0
+91,8,1079,"Fish Called Wanda, A (1988)",Comedy,87.6531,1
+91,9,2796,Funny Farm (1988),Comedy,87.5232,0
+91,10,3042,Meatballs III (1987),Comedy,85.389,0
+92,1,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,1399.1737,0
+92,2,1750,Star Kid (1997),Adventure|Children's|Fantasy|Sci-Fi,1227.532,1
+92,3,56,Kids of the Round Table (1995),Adventure|Children's|Fantasy,1168.6611,0
+92,4,60,"Indian in the Cupboard, The (1995)",Adventure|Children's|Fantasy,1150.7628,1
+92,5,2077,"Journey of Natty Gann, The (1985)",Adventure|Children's,1122.731,1
+92,6,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,1115.3774,1
+92,7,258,"Kid in King Arthur's Court, A (1995)",Adventure|Children's|Comedy|Fantasy|Romance,1110.8292,1
+92,8,1031,Bedknobs and Broomsticks (1971),Adventure|Children's|Musical,1088.5275,1
+92,9,1826,Barney's Great Adventure (1998),Adventure|Children's,1085.3392,0
+92,10,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1075.9236,0
+93,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,1548.7009,0
+93,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,1462.0626,1
+93,3,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,1329.0988,1
+93,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,1316.1482,1
+93,5,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,1304.1479,0
+93,6,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,1291.4954,0
+93,7,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,1277.4366,1
+93,8,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,1261.311,1
+93,9,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,1255.9445,0
+93,10,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,1201.9371,1
+94,1,3696,Night of the Creeps (1986),Comedy|Horror|Sci-Fi,102.1855,0
+94,2,2456,"Fly II, The (1989)",Horror|Sci-Fi,99.5518,0
+94,3,2900,Monkey Shines (1988),Horror|Sci-Fi,94.6954,0
+94,4,1995,Poltergeist II: The Other Side (1986),Horror|Thriller,90.3305,0
+94,5,3576,"Hidden, The (1987)",Action|Horror|Sci-Fi,87.0559,1
+94,6,2992,Rawhead Rex (1986),Horror|Thriller,82.3408,0
+94,7,2122,Children of the Corn (1984),Horror|Thriller,82.2131,0
+94,8,2121,Cujo (1983),Horror|Thriller,79.6464,0
+94,9,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,77.4655,0
+94,10,1330,April Fool's Day (1986),Comedy|Horror,69.5406,0
+95,1,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,328.9824,0
+95,2,1917,Armageddon (1998),Action|Adventure|Sci-Fi|Thriller,309.2281,1
+95,3,1499,Anaconda (1997),Action|Adventure|Thriller,301.5608,0
+95,4,798,Daylight (1996),Action|Adventure|Thriller,289.7465,0
+95,5,349,Clear and Present Danger (1994),Action|Adventure|Thriller,288.0084,1
+95,6,547,Surviving the Game (1994),Action|Adventure|Thriller,286.9426,0
+95,7,464,Hard Target (1993),Action|Adventure|Crime|Thriller,283.6057,0
+95,8,2812,In Too Deep (1999),Action|Thriller,265.939,0
+95,9,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,261.6715,0
+95,10,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,255.6481,0
+96,1,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,139.8892,0
+96,2,1274,Akira (1988),Adventure|Animation|Sci-Fi|Thriller,136.1376,0
+96,3,2642,Superman III (1983),Action|Adventure|Sci-Fi,135.6413,0
+96,4,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,135.4827,0
+96,5,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,135.3097,0
+96,6,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,135.0959,0
+96,7,1495,Turbo: A Power Rangers Movie (1997),Action|Adventure|Children's,131.7408,0
+96,8,969,"African Queen, The (1951)",Action|Adventure|Romance|War,127.9329,0
+96,9,1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,124.6558,0
+96,10,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,123.9014,0
+97,1,931,Spellbound (1945),Mystery|Romance|Thriller,243.6546,0
+97,2,3770,Dreamscape (1984),Adventure|Crime|Sci-Fi|Thriller,204.8153,0
+97,3,1645,"Devil's Advocate, The (1997)",Crime|Horror|Mystery|Thriller,197.6737,0
+97,4,1732,"Big Lebowski, The (1998)",Comedy|Crime|Mystery|Thriller,182.6215,0
+97,5,2468,Jumpin' Jack Flash (1986),Action|Comedy|Romance|Thriller,176.9327,0
+97,6,1805,Wild Things (1998),Crime|Drama|Mystery|Thriller,172.9083,0
+97,7,3364,"Asphalt Jungle, The (1950)",Crime|Film-Noir,171.9636,0
+97,8,1913,Picnic at Hanging Rock (1975),Drama|Mystery,171.954,0
+97,9,2182,"Wrong Man, The (1956)",Drama|Film-Noir|Thriller,168.2054,0
+97,10,2346,"Stepford Wives, The (1975)",Sci-Fi|Thriller,163.1189,0
+98,1,2642,Superman III (1983),Action|Adventure|Sci-Fi,66.5435,0
+98,2,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,64.865,0
+98,3,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,58.8966,0
+98,4,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,57.6775,0
+98,5,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,57.3228,0
+98,6,969,"African Queen, The (1951)",Action|Adventure|Romance|War,57.0791,0
+98,7,1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,56.4361,0
+98,8,3137,"Sea Wolves, The (1980)",Action|War,51.8957,0
+98,9,2402,Rambo: First Blood Part II (1985),Action|War,51.1871,0
+98,10,3441,Red Dawn (1984),Action|War,50.4601,0
+99,1,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,145.4204,0
+99,2,3912,Beautiful (2000),Comedy|Drama,132.9064,0
+99,3,3893,Nurse Betty (2000),Comedy|Thriller,131.2903,0
+99,4,2081,"Little Mermaid, The (1989)",Animation|Children's|Comedy|Musical|Romance,130.8035,0
+99,5,3299,Hanging Up (2000),Comedy|Drama,129.4228,0
+99,6,2133,Adventures in Babysitting (1987),Adventure|Comedy,129.0148,0
+99,7,2037,Candleshoe (1977),Adventure|Children's|Comedy,125.2337,0
+99,8,3321,"Waiting Game, The (2000)",Comedy,120.1332,0
+99,9,3322,3 Strikes (2000),Comedy,118.6005,0
+99,10,3851,I'm the One That I Want (2000),Comedy,118.4281,0
+100,1,1374,Star Trek: The Wrath of Khan (1982),Action|Adventure|Sci-Fi,654.0598,0
+100,2,2642,Superman III (1983),Action|Adventure|Sci-Fi,599.6224,0
+100,3,1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,548.7014,1
+100,4,173,Judge Dredd (1995),Action|Adventure|Sci-Fi,521.4517,0
+100,5,1681,Mortal Kombat: Annihilation (1997),Action|Adventure,518.2458,0
+100,6,1720,Time Tracers (1995),Action|Adventure|Sci-Fi,515.3821,0
+100,7,2422,"Karate Kid III, The (1989)",Action|Adventure|Drama,510.1784,0
+100,8,2406,Romancing the Stone (1984),Action|Adventure|Comedy|Romance,509.8896,1
+100,9,3406,Captain Horatio Hornblower (1951),Action|Adventure|War,501.1978,0
+100,10,688,Operation Dumbo Drop (1995),Action|Adventure|Comedy|War,494.9828,0
