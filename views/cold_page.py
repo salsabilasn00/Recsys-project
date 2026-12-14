@@ -102,39 +102,42 @@ def render_cold_row(
         use_alignment=True,
     )
 
-    # Render deretan kartu poster ala Netflix menggunakan st.grid(5)
-    with st.grid(5):
-        for _, row in rec_df.iterrows():
+    # Render deretan kartu poster ala Netflix dalam grid 5 kolom
+    rows_list = list(rec_df.iterrows())
+    for row_start in range(0, len(rows_list), 5):
+        cols = st.columns(5)
+        for col, (_, row) in zip(cols, rows_list[row_start : row_start + 5]):
             row_dict = row.to_dict()
             mid = int(row_dict["MovieID"])
             clean_title = str(row_dict["Judul Film"]).split("(")[0].strip()
             short_title = clean_title if len(clean_title) <= 26 else clean_title[:24] + "…"
             short_genre = " • ".join(str(row_dict["Genre"]).split("|")[:2])
 
-            with st.container(border=True, height="stretch"):
-                poster_bytes = render_movie_poster_bytes(
-                    title=row_dict["Judul Film"],
-                    genres_str=row_dict["Genre"],
-                    year=row_dict["Tahun"],
-                    badge_text=f"TOP #{row_dict['Rank']} BARU",
-                    badge_kind="new",
-                )
-                st.image(
-                    poster_bytes,
-                    width="stretch",
-                    alt=f"Poster film baru {row_dict['Judul Film']}",
-                )
-                st.markdown(f"**{short_title}** ({row_dict['Tahun']})")
-                st.caption(f":red-badge[Baru rilis] {short_genre}")
-                st.caption(row_dict["Alasan Metadata Alignment"])
-                st.space("stretch")
-                if st.button(
-                    "Detail film",
-                    key=f"cold_detail_{mid}_{row_dict['Rank']}",
-                    icon=":material/info:",
-                    width="stretch",
-                ):
-                    show_cold_movie_dialog(row_dict)
+            with col:
+                with st.container(border=True, height="stretch"):
+                    poster_bytes = render_movie_poster_bytes(
+                        title=row_dict["Judul Film"],
+                        genres_str=row_dict["Genre"],
+                        year=row_dict["Tahun"],
+                        badge_text=f"TOP #{row_dict['Rank']} BARU",
+                        badge_kind="new",
+                    )
+                    st.image(
+                        poster_bytes,
+                        width="stretch",
+                        alt=f"Poster film baru {row_dict['Judul Film']}",
+                    )
+                    st.markdown(f"**{short_title}** ({row_dict['Tahun']})")
+                    st.caption(f":red-badge[Baru rilis] {short_genre}")
+                    st.caption(row_dict["Alasan Metadata Alignment"])
+                    st.space("stretch")
+                    if st.button(
+                        "Detail film",
+                        key=f"cold_detail_{mid}_{row_dict['Rank']}",
+                        icon=":material/info:",
+                        width="stretch",
+                    ):
+                        show_cold_movie_dialog(row_dict)
 
     # Drawer evaluasi teknis tersembunyi di bawah agar tampilan utama tetap murni seperti Netflix
     with st.expander(":material/query_stats: Detail teknis model & metrik evaluasi Cold-Start (untuk presentasi)"):
