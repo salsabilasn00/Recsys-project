@@ -23,6 +23,7 @@ from joblib import Parallel, delayed
 
 WARM_EXACT_CACHE = os.path.join("models", "warm_marec_exact_eq11_ml1m.npy")
 WARM_TIME_CACHE = os.path.join("models", "warm_marec_time_eq11_ml1m.npy")
+WARM_RATING_TIME_CACHE = os.path.join("models", "warm_marec_rating_time_eq11_ml1m.npy")
 
 
 def build_time_aware_interaction_matrix(
@@ -30,12 +31,11 @@ def build_time_aware_interaction_matrix(
     num_users: int,
     num_items: int,
     decay_lambda: float = 1.5,
+    rating_power: float = 0.0,
 ) -> sparse.csr_matrix:
     """
-    Novelty (Time-Aware MARec):
-    Memberikan bobot peluruhan eksponensial berbasis urutan waktu per user:
-        w_{u,i} = exp(-decay_lambda * (1 - rank_waktu_relatif))
-    Interaksi paling baru bernilai 1.0, interaksi terlama bernilai exp(-decay_lambda).
+    Rating + Time-Aware Recency Weighting:
+        w_{u,i} = (rating_{u,i} / 5)^rating_power * exp(-decay_lambda * age_{u,i})
     """
     if decay_lambda <= 0.0:
         vals = np.ones(len(train_df), dtype=np.float32)
@@ -46,6 +46,10 @@ def build_time_aware_interaction_matrix(
         span = (t_max - t_min).replace(0, 1)
         age = (t_max - df["Timestamp"]) / span
         vals = np.exp(-decay_lambda * age.values).astype(np.float32)
+
+    if rating_power > 0.0 and "Rating" in train_df.columns:
+        r_vals = np.clip(train_df["Rating"].values.astype(np.float32), 1.0, 5.0)
+        vals = (vals * np.power(r_vals / 5.0, rating_power)).astype(np.float32)
 
     return sparse.csr_matrix(
         (vals, (train_df["u_idx"].values, train_df["i_idx"].values)),

@@ -94,6 +94,7 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
             year=year,
             badge_text=poster_tag,
             badge_kind="new" if not is_warm else "warm",
+            custom_image_bytes=movie_row.get("CustomPosterBytes") if is_live else None,
         )
         st.image(poster, width="stretch", alt=f"Poster film {norm_title}")
 
@@ -290,6 +291,7 @@ def build_unified_recommendations(
             embeddings=embeddings,
             delta=5.0,
             synopsis=injected_movie.get("synopsis", ""),
+            poster_bytes=injected_movie.get("poster_bytes"),
         )
         g_new = g_new_raw / G_scale
         new_score, theta_col_new = unified_engine.score_injected_cold_movie(x_u, g_new)
@@ -324,6 +326,7 @@ def build_unified_recommendations(
             "RelatedWatched": related_watched,
             "RelatedMeta": related_meta,
             "CustomSynopsis": injected_movie.get("synopsis", ""),
+            "CustomPosterBytes": injected_movie.get("poster_bytes"),
         }
         candidates.append(live_row)
         new_candidates.append(live_row)
@@ -351,6 +354,7 @@ def _render_poster_grid(df: pd.DataFrame, key_prefix: str, cols_per_row: int = 5
                     year=row_dict["Tahun"],
                     badge_text=poster_tag,
                     badge_kind="new" if not is_warm else "warm",
+                    custom_image_bytes=row_dict.get("CustomPosterBytes") if is_live else None,
                 )
                 b64 = _bytes_to_b64(poster_bytes)
                 if is_warm:
@@ -467,6 +471,7 @@ def render_home_tab(
         year=lead["Tahun"],
         badge_text=lead_badge,
         badge_kind="new" if not lead_is_warm else "warm",
+        custom_image_bytes=lead.get("CustomPosterBytes") if lead_is_live else None,
     )
     lead_b64 = _bytes_to_b64(lead_poster_bytes)
     lead_syn = lead.get("CustomSynopsis", "") if lead_is_live else fetch_movie_synopsis(lead["Judul Film"], str(lead["Tahun"]))
@@ -676,7 +681,12 @@ def render_studio_tab(
             new_title = st.text_input("Judul film", value=def_title)
             new_genres = st.multiselect("Genre", options=genre_names, default=def_genres)
             new_year = int(st.number_input("Tahun rilis", min_value=1920, max_value=2026, value=def_year))
-            new_syn = st.text_area("Sinopsis singkat (dibaca Sentence-BERT)", value=def_syn, height=110)
+            new_syn = st.text_area("Sinopsis singkat (dibaca Sentence-BERT)", value=def_syn, height=100)
+            uploaded_poster = st.file_uploader(
+                "Poster film (opsional, dibaca CLIP Image Encoder)",
+                type=["jpg", "jpeg", "png", "webp"],
+                key="studio_poster_uploader",
+            )
 
             fb1, fb2 = st.columns(2, gap="small")
             with fb1:
@@ -691,11 +701,17 @@ def render_studio_tab(
             if not new_title.strip() or len(new_genres) == 0:
                 st.warning("Isi judul film dan pilih minimal satu genre.")
             else:
+                poster_data = (
+                    uploaded_poster.getvalue()
+                    if uploaded_poster is not None
+                    else (current_inj.get("poster_bytes") if current_inj else None)
+                )
                 st.session_state["injected_movie"] = {
                     "title": new_title.strip(),
                     "genres": new_genres,
                     "year": new_year,
                     "synopsis": new_syn.strip(),
+                    "poster_bytes": poster_data,
                 }
                 st.rerun()
 
@@ -712,6 +728,7 @@ def render_studio_tab(
             embeddings=embeddings,
             delta=5.0,
             synopsis=active_movie.get("synopsis", ""),
+            poster_bytes=active_movie.get("poster_bytes"),
         )
         g_new = g_new_raw / G_scale
 
@@ -761,17 +778,23 @@ def render_studio_tab(
                 year=str(active_movie["year"]),
                 badge_text="Tayang perdana",
                 badge_kind="new",
+                custom_image_bytes=active_movie.get("poster_bytes"),
             )
             st.image(p_bytes, width="stretch", alt=f"Poster {active_movie['title']}")
 
         with d_col:
             genre_pills = "".join(f"<span class='mf-genre-pill'>{g}</span>" for g in active_movie["genres"])
             aligned_posters_html = _render_related_posters_html(aligned_meta)
+            clip_mode_label = (
+                "SENTENCE-BERT + CLIP IMAGE (POSTER DIUNGGAH)"
+                if active_movie.get("poster_bytes")
+                else "SENTENCE-BERT + CROSS-MODAL CLIP (TEKS KE POSTER)"
+            )
             st.markdown(
                 f"<div class='mf-genre-row'><span class='mf-new-flag'>RILIS BARU</span>{genre_pills}</div>"
                 f"<h3 class='mf-detail-title' style='font-size:1.45rem'>{active_movie['title']} <span class='mf-year'>({active_movie['year']})</span></h3>"
                 f"<p class='mf-detail-synopsis' style='margin-bottom:0.55rem'>{active_movie.get('synopsis', '')}</p>"
-                f"<div class='mf-spec-label'>FILM KATALOG TERDEKAT (HASIL ALIGNMENT SENTENCE-BERT)</div>"
+                f"<div class='mf-spec-label'>FILM KATALOG TERDEKAT ({clip_mode_label})</div>"
                 f"{aligned_posters_html}",
                 unsafe_allow_html=True,
             )
@@ -833,9 +856,9 @@ def render_evaluation_tab(
         st.markdown(
             "<div class='mf-compare-card-accent'>"
             "<div class='mf-spec-label' style='color:#FCA5A5'>WARM-START (6.040 USER · LOO)</div>"
-            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.7298</div>"
-            "<div style='font-size:0.84rem;color:#FDBA74;font-weight:600'>NDCG@10: 0.4585 (+8.9% vs Exact Eq. 11)</div>"
-            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>Baseline EASE: 0.6656 | Exact Eq. 11: 0.6993</div>"
+            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.7381</div>"
+            "<div style='font-size:0.84rem;color:#FDBA74;font-weight:600'>NDCG@10: 0.4732 (+12.4% vs Exact Eq. 11)</div>"
+            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>Exact Eq. 11: 0.6993 | Time: 0.7298 | Rating+Time: 0.7381</div>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -843,9 +866,9 @@ def render_evaluation_tab(
         st.markdown(
             "<div class='mf-compare-card-orange'>"
             "<div class='mf-spec-label' style='color:#FDBA74'>ITEM COLD-START (741 FILM · 0 KLIK)</div>"
-            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.2533</div>"
-            "<div style='font-size:0.84rem;color:#FCA5A5;font-weight:600'>NDCG@10: 0.2699 (3.8x lipat vs Pure EASE)</div>"
-            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>Pure EASE: 0.0663 | BoW MARec: 0.2399 | +SBERT: 0.2533</div>"
+            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.2622</div>"
+            "<div style='font-size:0.84rem;color:#FCA5A5;font-weight:600'>NDCG@10: 0.2718 (3.95x lipat vs Pure EASE)</div>"
+            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>BoW: 0.2399 | +SBERT: 0.2533 | +Cross-Modal CLIP: 0.2622</div>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -862,42 +885,120 @@ def render_evaluation_tab(
 
     st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
 
+    # Helper grafik batang progresif dengan gradasi warna dari terendah -> tertinggi
+    def _render_gradient_bars(title_str: str, rows_list: list[tuple[str, float, float]], max_scale: float):
+        # Palet warna progresif (terendah: slate redup -> amber -> oranye -> tertinggi: gradasi merah-oranye)
+        step_palettes = [
+            ("#4B5563", "#374151"),
+            ("#64748B", "#475569"),
+            ("#B45309", "#92400E"),
+            ("#D97706", "#B45309"),
+            ("linear-gradient(90deg, #D9162A 0%, #EA580C 100%)", "linear-gradient(90deg, #EA580C 0%, #F59E0B 100%)"),
+        ]
+        n = len(rows_list)
+        bars_html = []
+        for idx_r, (m_name, hr_val, ndcg_val) in enumerate(rows_list):
+            is_best = idx_r == n - 1
+            pal_idx = min(len(step_palettes) - 1, int(round(idx_r * (len(step_palettes) - 1) / max(1, n - 1))))
+            hr_bg, ndcg_bg = step_palettes[pal_idx]
+            hr_w = max(4.0, min(100.0, (hr_val / max_scale) * 100.0))
+            ndcg_w = max(4.0, min(100.0, (ndcg_val / max_scale) * 100.0))
+            name_cls = "mf-rank-name mf-rank-name-best" if is_best else "mf-rank-name"
+            best_badge = "<span class='mf-best-tag'>TERTINGGI</span>" if is_best else ""
+            bars_html.append(
+                "<div class='mf-rank-row'>"
+                "<div class='mf-rank-head'>"
+                f"<div class='{name_cls}'>{m_name}{best_badge}</div>"
+                f"<div class='mf-rank-nums'>HR@10 <strong>{hr_val:.4f}</strong> · NDCG@10 <strong>{ndcg_val:.4f}</strong></div>"
+                "</div>"
+                f"<div class='mf-rank-track'><div class='mf-rank-fill' style='width:{hr_w:.1f}%;background:{hr_bg}'></div></div>"
+                f"<div class='mf-rank-track mf-rank-track-sm'><div class='mf-rank-fill' style='width:{ndcg_w:.1f}%;background:{ndcg_bg}'></div></div>"
+                "</div>"
+            )
+        st.markdown(f"**{title_str}**")
+        st.markdown(
+            "<div class='mf-rank-card'>"
+            + "".join(bars_html)
+            + "<div style='font-size:0.72rem;color:#8E95A5;margin-top:0.55rem'>Bar atas: HR@10 · Bar bawah: NDCG@10 · Warna menebal dari metode terendah ke tertinggi</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
     ch1, ch2 = st.columns(2, gap="large")
     with ch1:
-        st.markdown("**Warm-Start Leave-One-Out (6.040 User, 100 Negatif)**")
-        warm_chart_df = pd.DataFrame({
-            "Metode": ["1. EASE", "2. Approx Eq.11", "3. Exact Eq.11", "4. Time-Aware"],
-            "HR@10": [0.6656, 0.6959, 0.6993, 0.7298],
-            "NDCG@10": [0.4067, 0.4195, 0.4211, 0.4585],
-        }).set_index("Metode")
-        st.bar_chart(warm_chart_df, horizontal=True, stack=False, color=["#E5192E", "#FF7A2F"])
+        _render_gradient_bars(
+            "Warm-Start Leave-One-Out (6.040 User, 100 Negatif)",
+            [
+                ("1. EASE Baseline", 0.6656, 0.4067),
+                ("2. Approx Eq. 11", 0.6959, 0.4195),
+                ("3. Exact Eq. 11", 0.6993, 0.4211),
+                ("4. Time-Aware Exact Eq. 11", 0.7298, 0.4585),
+                ("5. Rating + Time-Aware Eq. 11", 0.7381, 0.4732),
+            ],
+            max_scale=0.80,
+        )
     with ch2:
-        st.markdown("**Item Cold-Start (741 Film Baru, 0 Klik Training)**")
-        cold_chart_df = pd.DataFrame({
-            "Metode": ["1. Pure EASE", "2. ItemKNN", "3. MARec BoW", "4. MARec SBERT"],
-            "HR@10": [0.0663, 0.1425, 0.2399, 0.2533],
-            "NDCG@10": [0.0746, 0.1400, 0.2570, 0.2699],
-        }).set_index("Metode")
-        st.bar_chart(cold_chart_df, horizontal=True, stack=False, color=["#E5192E", "#FF7A2F"])
+        _render_gradient_bars(
+            "Item Cold-Start (741 Film Baru, 0 Klik Training)",
+            [
+                ("1. Pure EASE (CF Murni)", 0.0663, 0.0746),
+                ("2. ItemKNN (Content-Based)", 0.1425, 0.1400),
+                ("3. MARec Eq. 9 (BoW)", 0.2399, 0.2570),
+                ("4. MARec + Sentence-BERT", 0.2533, 0.2699),
+                ("5. MARec + SBERT + Cross-Modal CLIP", 0.2622, 0.2718),
+            ],
+            max_scale=0.30,
+        )
+
+    st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
 
     bench_df = pd.DataFrame([
         {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "Pure EASE (CF Murni)", "HR@10": 0.0663, "NDCG@10": 0.0746},
         {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "ItemKNN (Content-Based)", "HR@10": 0.1425, "NDCG@10": 0.1400},
         {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "MARec Eq. 9 (BoW / TF-IDF)", "HR@10": 0.2399, "NDCG@10": 0.2570},
         {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "MARec Eq. 9 + Sentence-BERT", "HR@10": 0.2533, "NDCG@10": 0.2699},
+        {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "MARec Eq. 9 + Sentence-BERT + Cross-Modal CLIP", "HR@10": 0.2622, "NDCG@10": 0.2718},
         {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "EASE Baseline", "HR@10": 0.6656, "NDCG@10": 0.4067},
         {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "MARec Modified SLIM Eq. 11 (Approx)", "HR@10": 0.6959, "NDCG@10": 0.4195},
         {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "MARec Modified SLIM Eq. 11 (Exact)", "HR@10": 0.6993, "NDCG@10": 0.4211},
         {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "Time-Aware Exact Eq. 11", "HR@10": 0.7298, "NDCG@10": 0.4585},
+        {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "Rating + Time-Aware Exact Eq. 11", "HR@10": 0.7381, "NDCG@10": 0.4732},
         {"Skenario": "User Cold-Start (1.208 user baru, 0 klik)", "Metode": "Popularity Baseline", "HR@10": 0.4833, "NDCG@10": 0.5025},
         {"Skenario": "User Cold-Start (1.208 user baru, 0 klik)", "Metode": "Dual-MARec User Demografi", "HR@10": 0.4934, "NDCG@10": 0.5117},
     ])
-    st.dataframe(bench_df, hide_index=True, width="stretch")
+
+    # Highlight heatmap gradasi per skenario (terendah = slate gelap -> amber -> oranye -> tertinggi = merah solid menyala)
+    def _style_bench_table(df_in: pd.DataFrame) -> pd.DataFrame:
+        styles = pd.DataFrame("", index=df_in.index, columns=df_in.columns)
+        for scen, grp in df_in.groupby("Skenario"):
+            for col in ("HR@10", "NDCG@10"):
+                vals = grp[col]
+                vmin, vmax = float(vals.min()), float(vals.max())
+                span = max(vmax - vmin, 1e-6)
+                for idx_v, v in vals.items():
+                    t = (float(v) - vmin) / span
+                    if t >= 0.99:
+                        styles.loc[idx_v, col] = "background-color: #C81427; color: #FFFFFF; font-weight: 800;"
+                    elif t >= 0.65:
+                        styles.loc[idx_v, col] = "background-color: #B8430C; color: #FFFFFF; font-weight: 700;"
+                    elif t >= 0.30:
+                        styles.loc[idx_v, col] = "background-color: #7C3A0B; color: #FEF3C7; font-weight: 600;"
+                    else:
+                        styles.loc[idx_v, col] = "background-color: #262C3A; color: #B6BCCB;"
+            best_idx = grp["HR@10"].idxmax()
+            styles.loc[best_idx, "Metode"] = "background-color: rgba(200, 20, 39, 0.22); color: #FFFFFF; font-weight: 700;"
+        return styles
+
+    st.dataframe(
+        bench_df.style.apply(_style_bench_table, axis=None).format({"HR@10": "{:.4f}", "NDCG@10": "{:.4f}"}),
+        hide_index=True,
+        width="stretch",
+    )
 
     st.markdown(
         "<div class='mf-section-bar'>"
         "<div><span class='mf-bar-accent-orange'></span><h3 class='mf-section-heading'>Use-Case Example</h3></div>"
-        "<p class='mf-section-sub'>Perbandingan peringkat target Ground Truth antara Exact Eq. 11 (Binary) dan Time-Aware Exact Eq. 11</p>"
+        "<p class='mf-section-sub'>Perbandingan peringkat target Ground Truth antara Exact Eq. 11 (Binary) dan Rating + Time-Aware Exact Eq. 11</p>"
         "</div>",
         unsafe_allow_html=True,
     )
@@ -1005,7 +1106,7 @@ def render_evaluation_tab(
         )
         st.dataframe(loo_exact_df[["Rank", "Judul Film", "Skor Prediksi", "Status"]], hide_index=True, width="stretch")
     with c_after:
-        st.markdown("**Time-Aware Exact Eq. 11**")
+        st.markdown("**Rating + Time-Aware Exact Eq. 11**")
         st.markdown(
             "<div class='mf-eval-mini-row mf-eval-mini-row-accent'>"
             f"<div><div class='mf-spec-label' style='color:#FCA5A5'>RANK TARGET</div><div class='mf-eval-mini-val'>#{rank_time}</div>{delta_rank_html}</div>"

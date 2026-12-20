@@ -10,6 +10,7 @@ Upgrade Paper-Faithful + Novelty:
    (movielens-1m-with-posters-and-metadata) tersedia di dataset/ml-1m/.
 """
 
+import io
 import os
 import re
 import numpy as np
@@ -74,6 +75,7 @@ CINEMA_VIBE_TAGS = [
 ]
 
 _ST_MODEL_INSTANCE = None
+_CLIP_MODEL_INSTANCE = None
 
 
 def _get_st_model():
@@ -83,6 +85,15 @@ def _get_st_model():
 
         _ST_MODEL_INSTANCE = SentenceTransformer(ST_MODEL_NAME, device="cpu")
     return _ST_MODEL_INSTANCE
+
+
+def _get_clip_model():
+    global _CLIP_MODEL_INSTANCE
+    if _CLIP_MODEL_INSTANCE is None:
+        from sentence_transformers import SentenceTransformer
+
+        _CLIP_MODEL_INSTANCE = SentenceTransformer("clip-ViT-B-32", device="cpu")
+    return _CLIP_MODEL_INSTANCE
 
 
 def _normalize_title_text(raw_title: str) -> str:
@@ -354,6 +365,7 @@ def compute_new_item_blended_similarity(
     mu_1: tuple = None,
     mu_2: tuple = None,
     synopsis: str = "",
+    poster_bytes: bytes = None,
 ) -> np.ndarray:
     """
     Menghitung vektor kemiripan metadata gabungan g_{., new} berukuran (|I|,) antara sebuah
@@ -390,6 +402,27 @@ def compute_new_item_blended_similarity(
         Z_st = embeddings["semantic_text"]
         g_st = (Z_st @ z_st_new) / (np.linalg.norm(Z_st, axis=1) * np.linalg.norm(z_st_new) + dense_delta)
         g_list.append(g_st)
+
+    if embeddings.get("clip_poster") is not None:
+        clip_model = _get_clip_model()
+        z_clip_new = None
+        if poster_bytes:
+            try:
+                from PIL import Image
+
+                pil_img = Image.open(io.BytesIO(poster_bytes)).convert("RGB")
+                z_clip_new = clip_model.encode([pil_img], normalize_embeddings=True, show_progress_bar=False)[0].astype(np.float32)
+            except Exception:
+                z_clip_new = None
+        if z_clip_new is None:
+            # Fallback Cross-Modal CLIP Text-to-Poster Alignment saat poster belum diunggah
+            clip_prompt = f"{clean_title}, a {year_str} {', '.join(genre_list)} movie poster"
+            if synopsis and synopsis.strip():
+                clip_prompt = f"{clip_prompt}: {synopsis.strip()[:160]}"
+            z_clip_new = clip_model.encode([clip_prompt], normalize_embeddings=True, show_progress_bar=False)[0].astype(np.float32)
+        Z_clip = embeddings["clip_poster"]
+        g_clip = (Z_clip @ z_clip_new) / (np.linalg.norm(Z_clip, axis=1) * np.linalg.norm(z_clip_new) + dense_delta)
+        g_list.append(g_clip)
 
     n_mod = len(g_list)
     if mu_1 is None:

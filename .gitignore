@@ -9,3 +9,4 @@ models/*.npz
 models/*.pkl
 models/*.pt
 models/posters/
+models/poster_thumbs/

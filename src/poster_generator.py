@@ -12,10 +12,13 @@ import textwrap
 import urllib.parse
 import urllib.request
 import numpy as np
+import pandas as pd
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import streamlit as st
 
 POSTER_CACHE_DIR = os.path.join("models", "posters")
+TMDB_CSV_PATH = os.path.join("dataset", "ml-1m", "movies_posters.csv")
+_TMDB_URL_MAP = None
 WIKI_HEADERS = {
     "User-Agent": "MARECFLIX-AcademicDemo/1.0 (https://github.com/salsabilasn00/Recsys-project)"
 }
@@ -140,8 +143,27 @@ def fetch_movie_synopsis(title: str, year: str) -> str:
         return ""
 
 
+def _get_tmdb_url(title: str, norm_title: str) -> str:
+    """Mencari URL poster resmi TMDB dari dataset Kaggle movies_posters.csv."""
+    global _TMDB_URL_MAP
+    if _TMDB_URL_MAP is None:
+        _TMDB_URL_MAP = {}
+        if os.path.exists(TMDB_CSV_PATH):
+            try:
+                df = pd.read_csv(TMDB_CSV_PATH, usecols=["movie_title", "poster_url"]).dropna(subset=["poster_url"])
+                for row in df.itertuples(index=False):
+                    raw_t = str(row.movie_title).strip()
+                    url = str(row.poster_url).strip()
+                    if url.startswith("http"):
+                        _TMDB_URL_MAP[raw_t.lower()] = url
+                        _TMDB_URL_MAP[_normalize_movielens_title(raw_t).lower()] = url
+            except Exception:
+                pass
+    return _TMDB_URL_MAP.get(str(title).strip().lower()) or _TMDB_URL_MAP.get(norm_title.lower()) or ""
+
+
 def _fetch_real_poster_image(title: str, year: str, width: int = 360, height: int = 520):
-    """Mengambil poster asli dari Wikipedia API dan menyimpannya ke cache lokal."""
+    """Mengambil poster asli (prioritas TMDB Kaggle, fallback Wikipedia API) dan menyimpannya ke cache lokal."""
     norm_title = _normalize_movielens_title(title)
     cache_key = hashlib.md5(f"{norm_title}|{year}".encode("utf-8", errors="ignore")).hexdigest()
     os.makedirs(POSTER_CACHE_DIR, exist_ok=True)
@@ -153,6 +175,23 @@ def _fetch_real_poster_image(title: str, year: str, width: int = 360, height: in
             return Image.open(cache_file).convert("RGB")
         except OSError:
             pass
+
+    # Prioritas 1: Official TMDB poster URL dari dataset Kaggle ml-1m-with-metadata
+    tmdb_url = _get_tmdb_url(title, norm_title)
+    if tmdb_url:
+        try:
+            req = urllib.request.Request(tmdb_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                raw_bytes = resp.read()
+            img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+            img = ImageOps.fit(img, (width, height), method=Image.Resampling.LANCZOS)
+            img.save(cache_file, format="JPEG", quality=90)
+            if os.path.exists(miss_file):
+                os.remove(miss_file)
+            return img
+        except Exception:
+            pass
+
     if os.path.exists(miss_file):
         return None
 
@@ -274,12 +313,21 @@ def render_movie_poster_bytes(
     badge_text: str = "",
     badge_kind: str = "new",
     font_theme: str = "real_poster_v5",
+    custom_image_bytes: bytes = None,
 ) -> bytes:
-    """Mengambil poster asli film (cached di disk) dengan fallback poster editorial rasio 2:3."""
+    """Mengambil poster asli film (prioritas upload kustom, TMDB Kaggle, fallback editorial rasio 2:3)."""
     _ = font_theme
     width, height = 360, 520
 
-    img = _fetch_real_poster_image(title, year, width=width, height=height)
+    img = None
+    if custom_image_bytes:
+        try:
+            raw_img = Image.open(io.BytesIO(custom_image_bytes)).convert("RGB")
+            img = ImageOps.fit(raw_img, (width, height), method=Image.Resampling.LANCZOS)
+        except Exception:
+            img = None
+    if img is None:
+        img = _fetch_real_poster_image(title, year, width=width, height=height)
     if img is None:
         img = _render_editorial_fallback(title, genres_str, year, width=width, height=height)
     else:

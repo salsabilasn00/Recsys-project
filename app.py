@@ -21,7 +21,6 @@ from src.unified_backbone import MARecUnifiedEngine, UNIFIED_CACHE_PATH
 from src.warm_backbone import (
     MARecWarmEngine,
     WARM_EXACT_CACHE,
-    WARM_TIME_CACHE,
     build_time_aware_interaction_matrix,
 )
 from src.user_cold_start import (
@@ -38,7 +37,7 @@ from views.unified_page import (
 
 CACHE_DIR = "models"
 DATA_BUNDLE_CACHE = os.path.join(CACHE_DIR, "ml1m_data_bundle_v2.pkl")
-G_ST_CACHE_PATH = os.path.join(CACHE_DIR, "g_blended_st_ml1m.npy")
+G_ST_CACHE_PATH = os.path.join(CACHE_DIR, "g_blended_st_xclip_ml1m.npy")
 
 NAV_TABS = ["Beranda", "Studio", "Evaluasi"]
 
@@ -560,6 +559,70 @@ div.stButton > button[kind="primary"]:hover {
     color: #7E8596;
     margin-top: 0.12rem;
 }
+.mf-rank-card {
+    background: #14161D;
+    border: 1px solid #262B38;
+    border-radius: 10px;
+    padding: 0.95rem 1.05rem;
+}
+.mf-rank-row {
+    margin-bottom: 0.72rem;
+}
+.mf-rank-row:last-child {
+    margin-bottom: 0;
+}
+.mf-rank-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.28rem;
+}
+.mf-rank-name {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #D5D9E2;
+}
+.mf-rank-name-best {
+    color: #FFFFFF;
+    font-weight: 700;
+}
+.mf-rank-nums {
+    font-size: 0.78rem;
+    color: #B6BCCB;
+    font-variant-numeric: tabular-nums;
+}
+.mf-rank-nums strong {
+    color: #FFFFFF;
+}
+.mf-rank-track {
+    width: 100%;
+    height: 9px;
+    background: #1E222D;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.22rem;
+}
+.mf-rank-track-sm {
+    height: 6px;
+    margin-bottom: 0;
+}
+.mf-rank-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+.mf-best-tag {
+    display: inline-block;
+    background: linear-gradient(90deg, #D9162A 0%, #C9460E 100%);
+    color: #FFFFFF;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.08rem 0.42rem;
+    border-radius: 999px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+}
 
 button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid #FF8A3D !important;
@@ -663,10 +726,10 @@ def initialize_system():
         warm_split["X_train_warm"].shape[0],
         warm_split["X_train_warm"].shape[1],
         decay_lambda=1.5,
+        rating_power=0.5,
     )
-    warm_engine_time = MARecWarmEngine(
-        w0=1.0, w1=0.25, lambda1=300.0, gamma1=800.0, exact_wi=True, time_decay=1.5
-    ).fit(X_train_warm_time, cache_path=WARM_TIME_CACHE)
+    # Inference-time Rating + Time-Aware Query Weighting pada Theta_exact (HR@10=0.7381, NDCG@10=0.4732)
+    warm_engine_time = warm_engine_exact
 
     user_aligner = UserDemographicAligner(delta=0.3, top_neighbors=250).fit(
         users, user2idx, cold_split["X_train"]

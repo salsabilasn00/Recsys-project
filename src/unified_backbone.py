@@ -18,7 +18,7 @@ import os
 import time
 import numpy as np
 
-UNIFIED_CACHE_PATH = os.path.join("models", "unified_marec_st_b003_ml1m.npz")
+UNIFIED_CACHE_PATH = os.path.join("models", "unified_marec_st_xclip_b003_ml1m.npz")
 
 
 class MARecUnifiedEngine:
