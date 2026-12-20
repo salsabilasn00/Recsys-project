@@ -8,3 +8,4 @@ models/*.npy
 models/*.npz
 models/*.pkl
 models/*.pt
+models/posters/

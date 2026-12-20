@@ -1,10 +1,11 @@
 """
-Komponen Feed Utama Terpadu MARECFLIX ("Pilihan untuk kamu")
-Menggabungkan MARec Modified SLIM (Eq. 10 & 11) untuk film katalog aktif
-dan MARec Metadata Alignment (Eq. 9) untuk film baru rilis (0 penonton)
-dengan tata letak editorial sinema: Spotlight #1 + Grid 4 Kolom.
+3 Halaman Tab Terpisah MARECFLIX (Pemisahan Peran Penonton vs Studio Admin):
+1. render_home_tab       : Sisi Penonton (pencarian katalog, Hero, Baru Masuk Katalog, Pilihan Terbaik)
+2. render_studio_tab     : Sisi Studio Admin / Pengelola Katalog (Rilis Film Baru + Inventaris 741 Film Baru)
+3. render_evaluation_tab : Evaluasi perbandingan Warm-Start vs Cold-Start & contoh perhitungan nyata per user
 """
 
+import base64
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -15,7 +16,64 @@ from src.poster_generator import (
     fetch_movie_synopsis,
     render_movie_poster_bytes,
 )
-from src.warm_backbone import evaluate_warm_leave_one_out
+from src.user_cold_start import AGE_MAP, GENDER_MAP, OCCUPATION_MAP
+
+STUDIO_EXAMPLES = [
+    {
+        "label": "Galaxy Toy Odyssey (Animasi)",
+        "title": "Galaxy Toy Odyssey",
+        "genres": ["Animation", "Adventure", "Children's"],
+        "year": 1999,
+        "synopsis": "A brave toy spaceman and a wooden cowboy doll embark on a rescue mission across a magical playroom galaxy.",
+    },
+    {
+        "label": "Neon Blade 2099 (Sci-Fi)",
+        "title": "Neon Blade 2099",
+        "genres": ["Action", "Sci-Fi", "Thriller"],
+        "year": 1999,
+        "synopsis": "A hacker discovers reality is a simulated cyber world controlled by rogue machines and joins an underground rebellion.",
+    },
+    {
+        "label": "Letters Across the Ocean (Drama)",
+        "title": "Letters Across the Ocean",
+        "genres": ["Drama", "Romance"],
+        "year": 1997,
+        "synopsis": "Two strangers fall in love aboard a transatlantic voyage while facing class divides and an unforgettable tragedy.",
+    },
+]
+
+
+def _bytes_to_b64(img_bytes: bytes) -> str:
+    return base64.b64encode(img_bytes).decode("ascii")
+
+
+def _render_related_posters_html(related_meta: list[dict], fallback_titles: list[str] = None) -> str:
+    if related_meta:
+        items_html = []
+        for rm in related_meta[:4]:
+            p_bytes = render_movie_poster_bytes(
+                title=rm["title_raw"],
+                genres_str=rm["genres"],
+                year=str(rm["year"]),
+                badge_text="",
+                badge_kind="warm",
+            )
+            b64 = _bytes_to_b64(p_bytes)
+            items_html.append(
+                "<div class='mf-rel-item'>"
+                f"<div class='mf-rel-poster'><img src='data:image/jpeg;base64,{b64}' alt='Poster {rm['title_clean']}' /></div>"
+                f"<div class='mf-rel-title'>{rm['title_clean']}</div>"
+                f"<div class='mf-rel-year'>{rm['year']}</div>"
+                "</div>"
+            )
+        return "<div class='mf-rel-strip'>" + "".join(items_html) + "</div>"
+    if fallback_titles:
+        return (
+            "<div class='mf-watched-chips'>"
+            + "".join(f"<span class='mf-chip'>{t}</span>" for t in fallback_titles)
+            + "</div>"
+        )
+    return ""
 
 
 @st.dialog("Detail film", width="large")
@@ -25,10 +83,10 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
     norm_title = _normalize_movielens_title(movie_row["Judul Film"])
     year = str(movie_row["Tahun"])
     decade = f"{(int(year) // 10) * 10}s" if year.isdigit() else "-"
-    genres_clean = " / ".join(str(movie_row["Genre"]).split("|"))
+    genre_list = [g.strip() for g in str(movie_row["Genre"]).split("|") if g.strip()]
     poster_tag = "Tayang perdana" if is_live else ("" if is_warm else "Baru rilis")
 
-    c1, c2 = st.columns([0.85, 1.85], gap="medium")
+    c1, c2 = st.columns([0.85, 1.85], gap="large")
     with c1:
         poster = render_movie_poster_bytes(
             title=movie_row["Judul Film"],
@@ -40,48 +98,54 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
         st.image(poster, width="stretch", alt=f"Poster film {norm_title}")
 
     with c2:
-        if is_warm:
-            header_meta = f"<div class='mf-kicker'>{movie_row['MatchPct']}% cocok · {movie_row['Jumlah Klik Historis']:,} penonton</div>"
-        elif is_live:
-            header_meta = f"<div><span class='mf-new-flag'>TAYANG PERDANA</span><span class='mf-kicker'>{movie_row['MatchPct']}% cocok · 0 penonton</span></div>"
-        else:
-            header_meta = f"<div><span class='mf-new-flag'>BARU RILIS</span><span class='mf-kicker'>{movie_row['MatchPct']}% cocok · 0 penonton</span></div>"
+        genre_pills = "".join(f"<span class='mf-genre-pill'>{g}</span>" for g in genre_list)
+        status_text = (
+            "Katalog Populer"
+            if is_warm
+            else ("Tayang Perdana" if is_live else "Rilis Baru")
+        )
 
-        synopsis = "" if is_live else fetch_movie_synopsis(movie_row["Judul Film"], year)
+        synopsis = movie_row.get("CustomSynopsis", "") if is_live else fetch_movie_synopsis(movie_row["Judul Film"], year)
         if not synopsis:
-            synopsis = f"Film bergenre {genres_clean.lower()} rilisan tahun {year}."
+            synopsis = f"Film bergenre {', '.join(genre_list).lower()} rilisan tahun {year}."
 
-        katalog_val = "Rilis baru" if is_live else f"#{movie_row['MovieID']}"
-        related = movie_row.get("RelatedWatched", [])
-        chips_html = (
-            "<div class='mf-watched-chips'>"
-            + "".join(f"<span class='mf-chip'>{t}</span>" for t in related)
-            + "</div>"
-            if related
-            else ""
+        katalog_val = "Rilis Live" if is_live else f"MovieID #{movie_row['MovieID']}"
+        related_html = _render_related_posters_html(
+            movie_row.get("RelatedMeta", []),
+            movie_row.get("RelatedWatched", []),
+        )
+
+        match_prefix = f"{movie_row['MatchPct']}% cocok · " if movie_row.get("MatchPct") else ""
+        reason_heading = movie_row.get("ReasonHeading", "ALASAN REKOMENDASI")
+        score_val = (
+            f"{movie_row['Skor Prediksi']:.4f} (Rank #{movie_row['Rank']})"
+            if movie_row.get("Skor Prediksi", 0.0) > 0
+            else "Menunggu interaksi pertama"
         )
 
         st.markdown(
-            f"{header_meta}"
-            f"<h2 class='mf-spotlight-title' style='margin-top:0.25rem'>{norm_title} <span class='mf-year'>({year})</span></h2>"
-            f"<p class='mf-meta-line'>{genres_clean}</p>"
+            f"<div class='mf-genre-row'>{genre_pills}</div>"
+            f"<h2 class='mf-detail-title'>{norm_title} <span class='mf-year'>({year})</span></h2>"
+            f"<div class='mf-detail-sub'>{match_prefix}{status_text}</div>"
             f"<p class='mf-detail-synopsis'>{synopsis}</p>"
-            f"<div class='mf-detail-grid'>"
-            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Tahun / Era</div><div class='mf-detail-value'>{year} ({decade})</div></div>"
-            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Penonton</div><div class='mf-detail-value'>{movie_row['Jumlah Klik Historis']:,}</div></div>"
-            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Skor / Rank</div><div class='mf-detail-value'>{movie_row['Skor Prediksi']:.2f} (#{movie_row['Rank']})</div></div>"
-            f"<div class='mf-detail-cell'><div class='mf-detail-label'>Katalog</div><div class='mf-detail-value'>{katalog_val}</div></div>"
+            f"<div class='mf-spec-grid'>"
+            f"<div><div class='mf-spec-label'>TAHUN RILIS</div><div class='mf-spec-val'>{year} ({decade})</div></div>"
+            f"<div><div class='mf-spec-label'>GENRE</div><div class='mf-spec-val'>{', '.join(genre_list)}</div></div>"
+            f"<div><div class='mf-spec-label'>STATUS</div><div class='mf-spec-val'>{status_text}</div></div>"
+            f"<div><div class='mf-spec-label'>PENONTON HISTORIS</div><div class='mf-spec-val'>{movie_row['Jumlah Klik Historis']:,} penonton</div></div>"
+            f"<div><div class='mf-spec-label'>SKOR RELEVANSI</div><div class='mf-spec-val'>{score_val}</div></div>"
+            f"<div><div class='mf-spec-label'>KATALOG</div><div class='mf-spec-val'>{katalog_val}</div></div>"
             f"</div>"
             f"<div class='mf-detail-reason-box'>"
-            f"<div class='mf-detail-label'>Alasan rekomendasi</div>"
-            f"<div style='color:#F2EFE9;font-size:0.86rem;font-weight:500'>{movie_row['Alasan']}</div>"
-            f"{chips_html}"
+            f"<div class='mf-spec-label'>{reason_heading}</div>"
+            f"<div style='color:#F4F4F6;font-size:0.88rem;margin-top:0.15rem'>{movie_row['Alasan']}</div>"
+            f"{related_html}"
             f"</div>",
             unsafe_allow_html=True,
         )
 
         if is_warm and on_add_watch_callback is not None:
-            st.markdown("<div style='height:0.5rem'></div>", unsafe_allow_html=True)
+            st.markdown("<div style='height:0.55rem'></div>", unsafe_allow_html=True)
             if st.button(
                 "Tandai sudah ditonton",
                 key=f"dlg_add_{movie_row['MovieID']}",
@@ -92,397 +156,862 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
                 st.rerun()
 
 
-def _rank_calibrated_scores(raw_scores: np.ndarray, valid_mask: np.ndarray, top_n: int) -> list[tuple[int, float, float]]:
-    """Kalibrasi skor tiap pool ke skala kecocokan [0.76, 0.99] agar film populer & baru rilis bersaing seimbang."""
-    valid_idx = np.where(valid_mask)[0]
-    if len(valid_idx) == 0:
-        return []
-    vals = raw_scores[valid_idx]
-    order = np.argsort(-vals)[:top_n]
-    top_idx = valid_idx[order]
-    top_vals = vals[order]
+def _format_candidate_row(
+    idx: int,
+    raw_score: float,
+    movies: pd.DataFrame,
+    roles: np.ndarray,
+    warm_clicks: np.ndarray,
+    watched_indices: np.ndarray,
+    unified_engine,
+    G_norm: np.ndarray,
+    is_user_cold_start: bool,
+    demo_label: str,
+) -> dict:
+    m = movies.iloc[idx]
+    is_warm = roles[idx] == "train_warm"
+    related_watched = []
+    related_meta = []
 
-    v_max = float(top_vals[0])
-    v_min = float(top_vals[-1])
-    results = []
-    for pos, (idx, val) in enumerate(zip(top_idx, top_vals)):
-        rel = (float(val) - v_min) / (v_max - v_min) if v_max > v_min else 1.0 - pos * 0.04
-        rank_part = 1.0 - (pos / max(top_n, 1))
-        cal = 0.76 + 0.23 * (0.65 * rank_part + 0.35 * rel)
-        results.append((int(idx), float(val), float(cal)))
-    return results
+    if is_user_cold_start:
+        reason = f"Cocok untuk profil {demo_label}" if demo_label else "Populer di segmen profilmu"
+    elif is_warm:
+        reason = "Banyak ditonton bersama riwayatmu"
+        if len(watched_indices) > 0:
+            contribs = unified_engine.Theta[watched_indices, idx]
+            top_src = np.argsort(-contribs)[:3]
+            for pos in top_src:
+                src_m = movies.iloc[watched_indices[int(pos)]]
+                clean_src = _normalize_movielens_title(src_m["TitleRaw"])
+                related_watched.append(f"{clean_src} ({src_m['Year']})")
+                related_meta.append({
+                    "title_raw": src_m["TitleRaw"],
+                    "title_clean": clean_src,
+                    "genres": src_m["Genres"],
+                    "year": src_m["Year"],
+                })
+            reason = f"Karena kamu menonton {related_watched[0]}"
+    else:
+        reason = "Selaras dengan genre dan tema pilihanmu"
+        if len(watched_indices) > 0:
+            sims = G_norm[watched_indices, idx]
+            top_src = np.argsort(-sims)[:3]
+            for pos in top_src:
+                src_m = movies.iloc[watched_indices[int(pos)]]
+                clean_src = _normalize_movielens_title(src_m["TitleRaw"])
+                related_watched.append(f"{clean_src} ({src_m['Year']})")
+                related_meta.append({
+                    "title_raw": src_m["TitleRaw"],
+                    "title_clean": clean_src,
+                    "genres": src_m["Genres"],
+                    "year": src_m["Year"],
+                })
+            reason = f"Mirip dengan {related_watched[0]}"
+
+    return {
+        "Tipe": "Warm-Start" if is_warm else "Cold-Start",
+        "Model": "MARec Unified Single-Model (ST)",
+        "MovieID": int(m["MovieID"]),
+        "Judul Film": m["TitleRaw"],
+        "Genre": m["Genres"],
+        "Tahun": m["Year"],
+        "Jumlah Klik Historis": int(warm_clicks[idx]) if is_warm else 0,
+        "Skor Prediksi": round(float(raw_score), 4),
+        "RawScore": float(raw_score),
+        "Alasan": reason,
+        "RelatedWatched": related_watched,
+        "RelatedMeta": related_meta,
+    }
+
+
+def _finalize_df(rows_data: list[dict], limit: int) -> pd.DataFrame:
+    if not rows_data:
+        return pd.DataFrame()
+    df = pd.DataFrame(rows_data).sort_values("RawScore", ascending=False).head(limit).reset_index(drop=True)
+    s_max = float(df["RawScore"].max())
+    s_min = float(df["RawScore"].min())
+    if s_max > s_min:
+        df["MatchPct"] = (80 + 18 * (df["RawScore"] - s_min) / (s_max - s_min)).round().astype(int)
+    else:
+        df["MatchPct"] = 95
+    df.insert(0, "Rank", np.arange(1, len(df) + 1))
+    return df
 
 
 def build_unified_recommendations(
     x_u: np.ndarray,
-    warm_engine,
-    cold_engine,
+    unified_engine,
     cold_split: dict,
     warm_data: dict,
     embeddings: dict,
-    G_blended: np.ndarray,
-    top_k: int = 9,
+    G_norm: np.ndarray,
+    G_scale: float,
+    top_k: int = 10,
     injected_movie: dict = None,
-) -> pd.DataFrame:
-    """Menggabungkan rekomendasi katalog aktif (Eq. 10-11) dan film baru rilis (Eq. 9) dalam satu urutan."""
+    is_user_cold_start: bool = False,
+    demo_label: str = "",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     movies = cold_split["movies"]
-    warm_mask = cold_split["warm_mask"].copy()
-    test_cold_items = cold_split["test_cold_items"]
-    cold_mask = np.zeros(len(movies), dtype=bool)
-    cold_mask[test_cold_items] = True
-
-    watched_mask = x_u > 0
-    watched_indices = np.where(watched_mask)[0]
+    roles = movies["ColdSplitRole"].values
+    watched_mask = (x_u > 0) if not is_user_cold_start else np.zeros(len(movies), dtype=bool)
+    watched_indices = np.where(x_u > 0)[0]
     warm_clicks = np.asarray(warm_data["X_train_warm"].sum(axis=0)).flatten()
 
-    n_each = max(top_k // 2 + 1, 5)
+    raw_scores = unified_engine.predict_for_user_vector(x_u).copy()
+    allowed_mask = (roles != "val_cold") & (~watched_mask)
+    raw_scores[~allowed_mask] = -np.inf
 
-    warm_raw = warm_engine.predict_for_user_vector(x_u)
-    warm_valid = warm_mask & (~watched_mask)
-    warm_top = _rank_calibrated_scores(warm_raw, warm_valid, top_n=n_each)
+    top_indices = np.argsort(-raw_scores)[:top_k]
+    candidates = [
+        _format_candidate_row(
+            int(idx), float(raw_scores[idx]), movies, roles, warm_clicks,
+            watched_indices, unified_engine, G_norm, is_user_cold_start, demo_label
+        )
+        for idx in top_indices
+        if np.isfinite(raw_scores[idx])
+    ]
 
-    cold_raw = cold_engine.predict_for_user_vector(x_u, use_alignment=True)
-    cold_top = _rank_calibrated_scores(cold_raw, cold_mask, top_n=n_each)
-
-    candidates = []
-
-    for idx, raw_val, cal in warm_top:
-        m = movies.iloc[idx]
-        reason = "Banyak ditonton bersama riwayatmu"
-        related_watched = []
-        if len(watched_indices) > 0:
-            contribs = warm_engine.Theta_warm[watched_indices, idx]
-            top_src_order = np.argsort(-contribs)[:3]
-            for pos in top_src_order:
-                src_m = movies.iloc[watched_indices[int(pos)]]
-                related_watched.append(f"{_normalize_movielens_title(src_m['TitleRaw'])} ({src_m['Year']})")
-            reason = f"Karena kamu menonton {related_watched[0]}"
-        candidates.append({
-            "Tipe": "Warm-Start",
-            "Model": "MARec Modified SLIM (Eq. 10-11)",
-            "MovieID": int(m["MovieID"]),
-            "Judul Film": m["TitleRaw"],
-            "Genre": m["Genres"],
-            "Tahun": m["Year"],
-            "Jumlah Klik Historis": int(warm_clicks[idx]),
-            "Skor Prediksi": round(raw_val, 4),
-            "MatchPct": int(round(cal * 100)),
-            "UnifiedScore": cal + 0.005,
-            "Alasan": reason,
-            "Alasan Kolaboratif": reason,
-            "RelatedWatched": related_watched,
-        })
-
-    for idx, raw_val, cal in cold_top:
-        m = movies.iloc[idx]
-        reason = "Selaras dengan genre pilihanmu"
-        related_watched = []
-        if len(watched_indices) > 0:
-            sims = G_blended[watched_indices, idx]
-            top_src_order = np.argsort(-sims)[:3]
-            for pos in top_src_order:
-                src_m = movies.iloc[watched_indices[int(pos)]]
-                related_watched.append(f"{_normalize_movielens_title(src_m['TitleRaw'])} ({src_m['Year']})")
-            reason = f"Mirip dengan {related_watched[0]}"
-        candidates.append({
-            "Tipe": "Cold-Start",
-            "Model": "MARec Metadata Alignment (Eq. 9)",
-            "MovieID": int(m["MovieID"]),
-            "Judul Film": m["TitleRaw"],
-            "Genre": m["Genres"],
-            "Tahun": m["Year"],
-            "Jumlah Klik Historis": 0,
-            "Skor Prediksi": round(raw_val, 4),
-            "MatchPct": int(round(cal * 100)),
-            "UnifiedScore": cal,
-            "Alasan": reason,
-            "Alasan Metadata Alignment": reason,
-            "RelatedWatched": related_watched,
-        })
+    cold_scores = np.where(roles == "test_cold", raw_scores, -np.inf)
+    top_cold_idx = np.argsort(-cold_scores)[:5]
+    new_candidates = [
+        _format_candidate_row(
+            int(idx), float(cold_scores[idx]), movies, roles, warm_clicks,
+            watched_indices, unified_engine, G_norm, is_user_cold_start, demo_label
+        )
+        for idx in top_cold_idx
+        if np.isfinite(cold_scores[idx])
+    ]
 
     if injected_movie is not None:
-        g_new = compute_new_item_blended_similarity(
+        g_new_raw = compute_new_item_blended_similarity(
             clean_title=injected_movie["title"],
             genre_list=injected_movie["genres"],
             year_int=injected_movie["year"],
             embeddings=embeddings,
             delta=5.0,
+            synopsis=injected_movie.get("synopsis", ""),
         )
-        new_score, theta_col_new = cold_engine.score_injected_cold_movie(x_u, g_new)
-        cold_vals = cold_raw[cold_mask]
-        pct_better = float(np.mean(cold_vals < new_score))
-        new_cal = float(np.clip(0.80 + 0.19 * pct_better, 0.80, 0.995))
+        g_new = g_new_raw / G_scale
+        new_score, theta_col_new = unified_engine.score_injected_cold_movie(x_u, g_new)
 
-        best_match = "selera tontonanmu"
+        related_watched = []
+        related_meta = []
         if len(watched_indices) > 0:
-            best_w = watched_indices[int(np.argmax(theta_col_new[watched_indices]))]
-            best_match = f"{movies.iloc[best_w]['CleanTitle']} ({movies.iloc[best_w]['Year']})"
+            top_src = np.argsort(-theta_col_new[watched_indices])[:3]
+            for pos in top_src:
+                src_m = movies.iloc[watched_indices[int(pos)]]
+                clean_src = _normalize_movielens_title(src_m["TitleRaw"])
+                related_watched.append(f"{clean_src} ({src_m['Year']})")
+                related_meta.append({
+                    "title_raw": src_m["TitleRaw"],
+                    "title_clean": clean_src,
+                    "genres": src_m["Genres"],
+                    "year": src_m["Year"],
+                })
 
-        candidates.append({
+        best_match = related_watched[0] if related_watched else "selera tontonanmu"
+        live_row = {
             "Tipe": "Cold-Start (Live)",
-            "Model": "MARec Metadata Alignment (Eq. 9)",
+            "Model": "MARec Unified Single-Model (ST)",
             "MovieID": 99999,
             "Judul Film": f"{injected_movie['title']} ({injected_movie['year']})",
             "Genre": "|".join(injected_movie["genres"]),
             "Tahun": str(injected_movie["year"]),
             "Jumlah Klik Historis": 0,
             "Skor Prediksi": round(float(new_score), 4),
-            "MatchPct": min(99, int(round(new_cal * 100))),
-            "UnifiedScore": new_cal + 0.01,
+            "RawScore": float(new_score),
             "Alasan": f"Tayang perdana, mirip dengan {best_match}",
-            "Alasan Metadata Alignment": f"Tayang perdana, mirip dengan {best_match}",
-        })
+            "RelatedWatched": related_watched,
+            "RelatedMeta": related_meta,
+            "CustomSynopsis": injected_movie.get("synopsis", ""),
+        }
+        candidates.append(live_row)
+        new_candidates.append(live_row)
 
-    df = pd.DataFrame(candidates).sort_values("UnifiedScore", ascending=False).head(top_k).reset_index(drop=True)
-    df.insert(0, "Rank", np.arange(1, len(df) + 1))
-    return df
+    return _finalize_df(candidates, top_k), _finalize_df(new_candidates, 5)
 
 
-def render_unified_row(
+def _render_poster_grid(df: pd.DataFrame, key_prefix: str, cols_per_row: int = 5, on_add_watch_callback=None):
+    rows_list = list(df.iterrows())
+    for row_start in range(0, len(rows_list), cols_per_row):
+        cols = st.columns(cols_per_row, gap="medium")
+        for col, (_, row) in zip(cols, rows_list[row_start : row_start + cols_per_row]):
+            row_dict = row.to_dict()
+            is_warm = row_dict["Tipe"] == "Warm-Start"
+            is_live = "Live" in row_dict["Tipe"]
+            mid = int(row_dict["MovieID"])
+            clean_title = _normalize_movielens_title(row_dict["Judul Film"])
+            short_title = clean_title if len(clean_title) <= 23 else clean_title[:21] + "..."
+            poster_tag = "Tayang perdana" if is_live else ("" if is_warm else "Baru rilis")
+
+            with col:
+                poster_bytes = render_movie_poster_bytes(
+                    title=row_dict["Judul Film"],
+                    genres_str=row_dict["Genre"],
+                    year=row_dict["Tahun"],
+                    badge_text=poster_tag,
+                    badge_kind="new" if not is_warm else "warm",
+                )
+                b64 = _bytes_to_b64(poster_bytes)
+                if is_warm:
+                    sub_html = f"{row_dict['Tahun']} · <span class='mf-match-pill'>{row_dict['MatchPct']}% cocok</span>"
+                elif is_live:
+                    sub_html = f"<span class='mf-orange-dot'>●</span> {row_dict['Tahun']} · Tayang perdana"
+                else:
+                    sub_html = f"<span class='mf-orange-dot'>●</span> {row_dict['Tahun']} · Rilis baru"
+
+                st.markdown(
+                    "<div class='mf-poster-card'>"
+                    f"<div class='mf-poster-frame'><img src='data:image/jpeg;base64,{b64}' alt='Poster {clean_title}' /></div>"
+                    f"<div class='mf-poster-title'>{short_title}</div>"
+                    f"<div class='mf-poster-sub'>{sub_html}</div>"
+                    "</div>",
+                    unsafe_allow_html=True,
+                )
+
+                if is_warm and on_add_watch_callback is not None:
+                    b_l, b_r = st.columns(2, gap="small")
+                    with b_l:
+                        if st.button("Detail", key=f"{key_prefix}_det_{mid}_{row_dict['Rank']}", width="stretch"):
+                            show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
+                    with b_r:
+                        if st.button("Ditonton", key=f"{key_prefix}_add_{mid}_{row_dict['Rank']}", type="primary", width="stretch"):
+                            on_add_watch_callback(row_dict["Judul Film"])
+                            st.rerun()
+                else:
+                    if st.button("Detail film", key=f"{key_prefix}_det_{mid}_{row_dict['Rank']}", width="stretch"):
+                        show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
+
+
+# ==============================================================================
+# TAB 1: BERANDA PENONTON + PENCARIAN KATALOG
+# ==============================================================================
+def render_home_tab(
     x_u: np.ndarray,
-    warm_engine,
-    cold_engine,
+    unified_engine,
     cold_split: dict,
     warm_data: dict,
     embeddings: dict,
-    G_blended: np.ndarray,
-    top_k: int = 9,
-    selected_mode: str = "Pilih tontonan sendiri",
-    selected_uid: int = None,
+    G_norm: np.ndarray,
+    G_scale: float,
+    top_k: int = 10,
     injected_movie: dict = None,
+    is_user_cold_start: bool = False,
+    demo_label: str = "",
     on_add_watch_callback=None,
+    search_query: str = "",
 ):
     movies = cold_split["movies"]
-    unified_df = build_unified_recommendations(
+    roles = movies["ColdSplitRole"].values
+    warm_clicks = np.asarray(warm_data["X_train_warm"].sum(axis=0)).flatten()
+    watched_indices = np.where(x_u > 0)[0]
+
+    query = search_query.strip()
+    if query:
+        mask = (
+            movies["TitleRaw"].str.contains(query, case=False, na=False)
+            | movies["Genres"].str.contains(query, case=False, na=False)
+        )
+        matched_idx = np.where(mask.values & (roles != "val_cold"))[0]
+        raw_scores = unified_engine.predict_for_user_vector(x_u) if x_u.sum() > 0 else np.zeros(len(movies))
+
+        st.markdown(
+            "<div class='mf-section-bar' style='margin-top:0.35rem'>"
+            f"<div><span class='mf-bar-accent-orange'></span><h3 class='mf-section-heading'>Hasil pencarian: \"{query}\"</h3></div>"
+            f"<p class='mf-section-sub'>Ditemukan {len(matched_idx)} film di katalog, diurutkan sesuai kecocokanmu</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        if len(matched_idx) == 0:
+            st.info("Tidak ada judul atau genre yang cocok. Coba kata kunci lain seperti 'Toy', 'Star', 'Action', atau 'Animation'.")
+        else:
+            search_rows = [
+                _format_candidate_row(
+                    int(idx), float(raw_scores[idx]), movies, roles, warm_clicks,
+                    watched_indices, unified_engine, G_norm, is_user_cold_start, demo_label
+                )
+                for idx in matched_idx
+            ]
+            search_df = _finalize_df(search_rows, limit=15)
+            _render_poster_grid(search_df, key_prefix="search", cols_per_row=5, on_add_watch_callback=on_add_watch_callback)
+        return
+
+    unified_df, new_releases_df = build_unified_recommendations(
         x_u=x_u,
-        warm_engine=warm_engine,
-        cold_engine=cold_engine,
+        unified_engine=unified_engine,
         cold_split=cold_split,
         warm_data=warm_data,
         embeddings=embeddings,
-        G_blended=G_blended,
+        G_norm=G_norm,
+        G_scale=G_scale,
         top_k=top_k,
         injected_movie=injected_movie,
+        is_user_cold_start=is_user_cold_start,
+        demo_label=demo_label,
     )
 
     if unified_df.empty:
-        st.info("Belum ada film yang bisa direkomendasikan dari riwayat saat ini. Tambahkan film lain untuk memulai.")
+        st.info("Belum ada film yang bisa direkomendasikan dari riwayat saat ini.")
         return
 
-    # Bagian 1: Spotlight #1 (komposisi editorial asimetris agar ritme halaman tidak monoton)
+    # 1. Full-Bleed Blurred Poster Cinema Hero
     lead = unified_df.iloc[0].to_dict()
     lead_is_warm = lead["Tipe"] == "Warm-Start"
     lead_is_live = "Live" in lead["Tipe"]
-    lead_title = str(lead["Judul Film"]).split("(")[0].strip()
-    lead_genres = " / ".join(str(lead["Genre"]).split("|"))
+    lead_title = _normalize_movielens_title(lead["Judul Film"])
+    lead_genres = [g.strip() for g in str(lead["Genre"]).split("|") if g.strip()]
     lead_badge = "Tayang perdana" if lead_is_live else ("" if lead_is_warm else "Baru rilis")
+    lead_poster_bytes = render_movie_poster_bytes(
+        title=lead["Judul Film"],
+        genres_str=lead["Genre"],
+        year=lead["Tahun"],
+        badge_text=lead_badge,
+        badge_kind="new" if not lead_is_warm else "warm",
+    )
+    lead_b64 = _bytes_to_b64(lead_poster_bytes)
+    lead_syn = lead.get("CustomSynopsis", "") if lead_is_live else fetch_movie_synopsis(lead["Judul Film"], str(lead["Tahun"]))
+    if lead_syn and len(lead_syn) > 220:
+        lead_syn = lead_syn[:217].rsplit(" ", 1)[0] + "..."
+    if not lead_syn:
+        lead_syn = f"{lead['Alasan']}."
 
-    with st.container(border=True):
-        s_poster, s_body = st.columns([0.75, 2.75], gap="large", vertical_alignment="center")
-        with s_poster:
-            poster_bytes = render_movie_poster_bytes(
-                title=lead["Judul Film"],
-                genres_str=lead["Genre"],
-                year=lead["Tahun"],
-                badge_text=lead_badge,
-                badge_kind="new" if not lead_is_warm else "warm",
-            )
-            st.image(poster_bytes, width=210, alt=f"Poster pilihan utama {lead['Judul Film']}")
-        with s_body:
-            if lead_is_warm:
-                lead_kicker = f"<div class='mf-kicker'>Pilihan utama · {lead['MatchPct']}% cocok · {lead['Jumlah Klik Historis']:,} penonton</div>"
-            elif lead_is_live:
-                lead_kicker = f"<div class='mf-kicker'><span class='mf-new-flag'>TAYANG PERDANA</span>Pilihan utama · {lead['MatchPct']}% cocok</div>"
+    genre_pills = "".join(f"<span class='mf-genre-pill'>{g}</span>" for g in lead_genres)
+    status_pill = (
+        f"<span class='mf-pop-flag'>POPULER · {lead['Jumlah Klik Historis']:,} PENONTON</span>"
+        if lead_is_warm
+        else f"<span class='mf-new-flag'>{'TAYANG PERDANA' if lead_is_live else 'RILIS BARU'}</span>"
+    )
+
+    st.markdown(
+        f"""
+        <div class="mf-hero-stage">
+            <div class="mf-hero-bg" style="background-image: url('data:image/jpeg;base64,{lead_b64}');"></div>
+            <div class="mf-hero-content">
+                <div class="mf-hero-poster">
+                    <img src="data:image/jpeg;base64,{lead_b64}" alt="Poster pilihan utama {lead_title}" />
+                </div>
+                <div class="mf-hero-info">
+                    <div class="mf-genre-row">{status_pill}{genre_pills}</div>
+                    <h2 class="mf-hero-title">{lead_title} <span class="mf-year">({lead['Tahun']})</span></h2>
+                    <div class="mf-hero-meta"><span class="mf-hot-score">{lead['MatchPct']}% cocok</span> · {lead['Alasan']}</div>
+                    <p class="mf-hero-syn">{lead_syn}</p>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    hb1, hb2, _ = st.columns([1.05, 1.05, 3.1], gap="small")
+    with hb1:
+        if lead_is_warm and on_add_watch_callback is not None:
+            if st.button("Tandai sudah ditonton", key=f"hero_add_{lead['MovieID']}", type="primary", width="stretch"):
+                on_add_watch_callback(lead["Judul Film"])
+                st.rerun()
+        else:
+            if st.button("Lihat detail film", key=f"hero_det_{lead['MovieID']}", type="primary", width="stretch"):
+                show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
+    with hb2:
+        if lead_is_warm and on_add_watch_callback is not None:
+            if st.button("Lihat detail film", key=f"hero_det_sec_{lead['MovieID']}", width="stretch"):
+                show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
+
+    # 2. Strip Baru Masuk Katalog
+    if not new_releases_df.empty:
+        st.markdown(
+            "<div class='mf-section-bar'>"
+            "<div><span class='mf-bar-accent-orange'></span><h3 class='mf-section-heading'>Baru masuk katalog</h3></div>"
+            "<p class='mf-section-sub'>Rilis Baru</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        _render_poster_grid(new_releases_df, key_prefix="newstrip", cols_per_row=5, on_add_watch_callback=None)
+
+    # 3. Grid Utama Terpadu 5 Kolom + Tombol Muat Lebih Banyak di Bawah
+    st.markdown(
+        "<div class='mf-section-bar'>"
+        "<div><span class='mf-bar-accent-red'></span><h3 class='mf-section-heading'>Pilihan terbaik untuk kamu</h3></div>"
+        f"<p class='mf-section-sub'>Top {len(unified_df)} rekomendasi</p>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    _render_poster_grid(unified_df, key_prefix="main", cols_per_row=5, on_add_watch_callback=on_add_watch_callback)
+
+    if top_k < 20:
+        _, mid_btn, _ = st.columns([2, 1, 2])
+        with mid_btn:
+            if st.button("Muat 5 film lainnya", key="home_load_more", width="stretch"):
+                st.session_state["cards_per_row"] = min(20, int(top_k) + 5)
+                st.rerun()
+
+
+# ==============================================================================
+# TAB 2: STUDIO ADMIN (PENGELOLA KATALOG & RILIS FILM BARU)
+# ==============================================================================
+def render_studio_tab(
+    unified_engine,
+    cold_split: dict,
+    embeddings: dict,
+    G_norm: np.ndarray,
+    G_scale: float,
+    audience_segments: dict,
+):
+    movies = cold_split["movies"]
+    roles = movies["ColdSplitRole"].values
+    warm_mask = roles == "train_warm"
+    warm_indices = np.where(warm_mask)[0]
+    genre_names = embeddings["genre_names"]
+
+    mode_studio = st.segmented_control(
+        "Mode Studio",
+        options=["Rilis Film Baru ke Katalog", "Inventaris 741 Rilis Baru"],
+        default="Rilis Film Baru ke Katalog",
+        label_visibility="collapsed",
+        key="studio_submode",
+    )
+    if mode_studio is None:
+        mode_studio = "Rilis Film Baru ke Katalog"
+
+    if mode_studio == "Inventaris 741 Rilis Baru":
+        st.markdown(
+            "<div class='mf-section-bar' style='margin-top:0.45rem'>"
+            "<div><span class='mf-bar-accent-orange'></span><h3 class='mf-section-heading'>Inventaris rilis baru di katalog</h3></div>"
+            "<p class='mf-section-sub'>Daftar film baru yang siap didistribusikan ke penonton melalui alignment metadata MARec</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+        f1, f2, f3 = st.columns([1.4, 1.2, 0.9], gap="medium")
+        with f1:
+            cold_search = st.text_input("Cari judul film baru", placeholder="Contoh: Beauty, Toy, Space, Star...", key="cold_catalog_search")
+        with f2:
+            cold_genre = st.selectbox("Filter genre", options=["Semua genre"] + genre_names, key="cold_catalog_genre")
+        with f3:
+            cold_limit = st.selectbox("Tampilkan", options=[10, 15, 25], index=0, key="cold_catalog_limit")
+
+        cold_mask = roles == "test_cold"
+        if cold_search.strip():
+            cold_mask = cold_mask & movies["TitleRaw"].str.contains(cold_search.strip(), case=False, na=False).values
+        if cold_genre != "Semua genre":
+            cold_mask = cold_mask & movies["Genres"].str.contains(cold_genre, case=False, na=False).values
+
+        cold_indices = np.where(cold_mask)[0]
+        if len(cold_indices) == 0:
+            st.info("Tidak ada film baru yang cocok dengan filter saat ini.")
+            return
+
+        # Urutkan berdasarkan kekuatan alignment tertinggi ke katalog warm
+        inv_rows = []
+        for idx in cold_indices[: int(cold_limit)]:
+            m = movies.iloc[int(idx)]
+            sims_to_warm = G_norm[warm_indices, int(idx)]
+            top_w_pos = np.argsort(-sims_to_warm)[:3]
+            nearest_warm = []
+            nearest_meta = []
+            for p in top_w_pos:
+                wm = movies.iloc[warm_indices[int(p)]]
+                clean_w = _normalize_movielens_title(wm["TitleRaw"])
+                nearest_warm.append(f"{clean_w} ({wm['Year']})")
+                nearest_meta.append({
+                    "title_raw": wm["TitleRaw"],
+                    "title_clean": clean_w,
+                    "genres": wm["Genres"],
+                    "year": wm["Year"],
+                })
+            max_sim = float(sims_to_warm[top_w_pos[0]])
+            inv_rows.append({
+                "Tipe": "Cold-Start",
+                "MovieID": int(m["MovieID"]),
+                "Judul Film": m["TitleRaw"],
+                "Genre": m["Genres"],
+                "Tahun": m["Year"],
+                "Jumlah Klik Historis": 0,
+                "Skor Prediksi": round(max_sim, 4),
+                "RawScore": max_sim,
+                "MatchPct": None,
+                "ReasonHeading": "FILM KATALOG TERDEKAT (ALIGNMENT METADATA)",
+                "Alasan": f"Paling selaras dengan {nearest_warm[0]}",
+                "RelatedWatched": nearest_warm,
+                "RelatedMeta": nearest_meta,
+            })
+
+        inv_df = pd.DataFrame(inv_rows).sort_values("RawScore", ascending=False).reset_index(drop=True)
+        inv_df.insert(0, "Rank", np.arange(1, len(inv_df) + 1))
+        st.caption(f"Menampilkan {len(inv_df)} dari {len(cold_indices)} film baru di inventaris.")
+        _render_poster_grid(inv_df, key_prefix="coldinv", cols_per_row=5, on_add_watch_callback=None)
+        return
+
+    # Mode 1 (Default): Rilis Film Baru ke Katalog (Perspektif Studio)
+    st.markdown(
+        "<div class='mf-section-bar' style='margin-top:0.45rem'>"
+        "<div><span class='mf-bar-accent-red'></span><h3 class='mf-section-heading'>Studio: Rilis film baru ke katalog</h3></div>"
+        "<p class='mf-section-sub'>Unggah film baru lalu cek otomatis film katalog terdekat dan target segmen audiensnya</p>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.caption("Template rilis cepat:")
+        for ex in STUDIO_EXAMPLES:
+            if st.button(ex["label"], key=f"studio_ex_{ex['title']}"):
+                st.session_state["injected_movie"] = {
+                    "title": ex["title"],
+                    "genres": [g for g in ex["genres"] if g in genre_names],
+                    "year": ex["year"],
+                    "synopsis": ex["synopsis"],
+                }
+                st.rerun()
+
+    col_form, col_result = st.columns([1.0, 1.4], gap="large")
+
+    current_inj = st.session_state.get("injected_movie")
+    def_title = current_inj["title"] if current_inj else "Galaxy Toy Odyssey"
+    def_genres = current_inj["genres"] if current_inj else [g for g in ["Animation", "Adventure", "Children's"] if g in genre_names]
+    def_year = int(current_inj["year"]) if current_inj else 1999
+    def_syn = current_inj.get("synopsis", "") if current_inj else "A brave toy spaceman and a wooden cowboy doll embark on a rescue mission across a magical playroom galaxy."
+
+    with col_form:
+        with st.form("tab_release_form"):
+            st.markdown("**Data rilis film baru**")
+            new_title = st.text_input("Judul film", value=def_title)
+            new_genres = st.multiselect("Genre", options=genre_names, default=def_genres)
+            new_year = int(st.number_input("Tahun rilis", min_value=1920, max_value=2026, value=def_year))
+            new_syn = st.text_area("Sinopsis singkat (dibaca Sentence-BERT)", value=def_syn, height=110)
+
+            fb1, fb2 = st.columns(2, gap="small")
+            with fb1:
+                submitted = st.form_submit_button("Publikasikan ke katalog", type="primary", width="stretch")
+            with fb2:
+                cleared = st.form_submit_button("Tarik dari katalog", width="stretch")
+
+        if cleared:
+            st.session_state["injected_movie"] = None
+            st.rerun()
+        if submitted:
+            if not new_title.strip() or len(new_genres) == 0:
+                st.warning("Isi judul film dan pilih minimal satu genre.")
             else:
-                lead_kicker = f"<div class='mf-kicker'><span class='mf-new-flag'>BARU RILIS</span>Pilihan utama · {lead['MatchPct']}% cocok</div>"
-            st.markdown(lead_kicker, unsafe_allow_html=True)
+                st.session_state["injected_movie"] = {
+                    "title": new_title.strip(),
+                    "genres": new_genres,
+                    "year": new_year,
+                    "synopsis": new_syn.strip(),
+                }
+                st.rerun()
+
+    with col_result:
+        active_movie = st.session_state.get("injected_movie")
+        if active_movie is None:
+            st.info("Pilih salah satu Template rilis cepat di atas atau isi form di kiri lalu klik 'Publikasikan ke katalog'.")
+            return
+
+        g_new_raw = compute_new_item_blended_similarity(
+            clean_title=active_movie["title"],
+            genre_list=active_movie["genres"],
+            year_int=active_movie["year"],
+            embeddings=embeddings,
+            delta=5.0,
+            synopsis=active_movie.get("synopsis", ""),
+        )
+        g_new = g_new_raw / G_scale
+
+        # 1. Film katalog terdekat secara murni berdasarkan metadata alignment (poster + judul)
+        top_warm_pos = np.argsort(-g_new[warm_indices])[:4]
+        aligned_meta = []
+        for p in top_warm_pos:
+            wm = movies.iloc[warm_indices[int(p)]]
+            aligned_meta.append({
+                "title_raw": wm["TitleRaw"],
+                "title_clean": _normalize_movielens_title(wm["TitleRaw"]),
+                "genres": wm["Genres"],
+                "year": wm["Year"],
+            })
+
+        # 2. Prediksi jangkauan ke 4 segmen audiens penonton
+        seg_rows = []
+        warm_catalog_df = movies[warm_mask]
+        for seg_name, seg_titles in audience_segments.items():
+            x_seg = np.zeros(len(movies), dtype=np.float32)
+            seg_idx = warm_catalog_df[warm_catalog_df["TitleRaw"].isin(seg_titles)]["i_idx"].values
+            x_seg[seg_idx] = 1.0
+            seg_score, _ = unified_engine.score_injected_cold_movie(x_seg, g_new)
+            all_seg_scores = unified_engine.predict_for_user_vector(x_seg)
+            cold_pool = all_seg_scores[roles == "test_cold"]
+            full_pool = all_seg_scores[(roles != "val_cold") & (x_seg == 0)]
+            rank_cold = int(np.sum(cold_pool > seg_score)) + 1
+            rank_full = int(np.sum(full_pool > seg_score)) + 1
+            seg_rows.append({
+                "Segmen Audiens": seg_name,
+                "Skor MARec": round(float(seg_score), 4),
+                "Rank di Film Baru": f"#{rank_cold} / {len(cold_pool)+1}",
+                "Rank di Seluruh Katalog": f"#{rank_full} / {len(full_pool)+1}",
+                "_raw": float(seg_score),
+                "_rank_cold": rank_cold,
+                "_rank_full": rank_full,
+            })
+
+        seg_df = pd.DataFrame(seg_rows).sort_values("_raw", ascending=False).reset_index(drop=True)
+        best_seg = seg_df.iloc[0]
+
+        p_col, d_col = st.columns([0.62, 1.5], gap="medium")
+        with p_col:
+            p_bytes = render_movie_poster_bytes(
+                title=f"{active_movie['title']} ({active_movie['year']})",
+                genres_str="|".join(active_movie["genres"]),
+                year=str(active_movie["year"]),
+                badge_text="Tayang perdana",
+                badge_kind="new",
+            )
+            st.image(p_bytes, width="stretch", alt=f"Poster {active_movie['title']}")
+
+        with d_col:
+            genre_pills = "".join(f"<span class='mf-genre-pill'>{g}</span>" for g in active_movie["genres"])
+            aligned_posters_html = _render_related_posters_html(aligned_meta)
             st.markdown(
-                f"<h2 class='mf-spotlight-title'>{lead_title} <span class='mf-year'>({lead['Tahun']})</span></h2>",
+                f"<div class='mf-genre-row'><span class='mf-new-flag'>RILIS BARU</span>{genre_pills}</div>"
+                f"<h3 class='mf-detail-title' style='font-size:1.45rem'>{active_movie['title']} <span class='mf-year'>({active_movie['year']})</span></h3>"
+                f"<p class='mf-detail-synopsis' style='margin-bottom:0.55rem'>{active_movie.get('synopsis', '')}</p>"
+                f"<div class='mf-spec-label'>FILM KATALOG TERDEKAT (HASIL ALIGNMENT SENTENCE-BERT)</div>"
+                f"{aligned_posters_html}",
                 unsafe_allow_html=True,
             )
-            st.markdown(f"<p class='mf-meta-line'>{lead_genres}</p>", unsafe_allow_html=True)
-            st.markdown(f"<p class='mf-reason-lead'>{lead['Alasan']}.</p>", unsafe_allow_html=True)
 
-            b1, b2, _ = st.columns([1.0, 1.0, 1.8])
-            with b1:
-                if lead_is_warm and on_add_watch_callback is not None:
-                    if st.button(
-                        "Tandai sudah ditonton",
-                        key=f"lead_add_{lead['MovieID']}",
-                        type="primary",
-                        width="stretch",
-                    ):
-                        on_add_watch_callback(lead["Judul Film"])
-                        st.rerun()
-                else:
-                    if st.button(
-                        "Lihat detail film",
-                        key=f"lead_detail_{lead['MovieID']}",
-                        type="primary",
-                        width="stretch",
-                    ):
-                        show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
-            with b2:
-                if lead_is_warm and on_add_watch_callback is not None:
-                    if st.button(
-                        "Lihat detail film",
-                        key=f"lead_detail_sec_{lead['MovieID']}",
-                        width="stretch",
-                    ):
-                        show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
+        st.markdown("<div style='height:0.65rem'></div>", unsafe_allow_html=True)
 
-    # Bagian 2: Katalog lanjutan (#2 sampai #K) dalam grid 4 kolom yang rapi dan sejajar
-    rest_df = unified_df.iloc[1:]
-    if not rest_df.empty:
-        st.markdown("<h3 class='mf-section-heading'>Rekomendasi lainnya untuk kamu</h3>", unsafe_allow_html=True)
-        rows_list = list(rest_df.iterrows())
-        for row_start in range(0, len(rows_list), 4):
-            cols = st.columns(4, gap="medium")
-            for col, (_, row) in zip(cols, rows_list[row_start : row_start + 4]):
-                row_dict = row.to_dict()
-                is_warm = row_dict["Tipe"] == "Warm-Start"
-                is_live = "Live" in row_dict["Tipe"]
-                mid = int(row_dict["MovieID"])
-                clean_title = str(row_dict["Judul Film"]).split("(")[0].strip()
-                short_title = clean_title if len(clean_title) <= 28 else clean_title[:26] + "..."
-                short_genre = " / ".join(str(row_dict["Genre"]).split("|")[:2])
-                poster_tag = "Tayang perdana" if is_live else ("" if is_warm else "Baru rilis")
-
-                if is_warm:
-                    meta_line_html = f"<div class='mf-card-meta'>{row_dict['MatchPct']}% cocok · {row_dict['Jumlah Klik Historis']:,} penonton</div>"
-                elif is_live:
-                    meta_line_html = f"<div class='mf-card-meta'><span class='mf-new-flag'>TAYANG PERDANA</span>{row_dict['MatchPct']}% cocok</div>"
-                else:
-                    meta_line_html = f"<div class='mf-card-meta'><span class='mf-new-flag'>BARU RILIS</span>{row_dict['MatchPct']}% cocok</div>"
-
-                with col:
-                    with st.container(border=True, height="stretch"):
-                        poster_bytes = render_movie_poster_bytes(
-                            title=row_dict["Judul Film"],
-                            genres_str=row_dict["Genre"],
-                            year=row_dict["Tahun"],
-                            badge_text=poster_tag,
-                            badge_kind="new" if not is_warm else "warm",
-                        )
-                        st.image(
-                            poster_bytes,
-                            width="stretch",
-                            alt=f"Poster film {row_dict['Judul Film']}",
-                        )
-                        st.markdown(
-                            f"<div class='mf-card-title'>{short_title} ({row_dict['Tahun']})</div>"
-                            f"{meta_line_html}"
-                            f"<div class='mf-card-meta'>{short_genre}</div>"
-                            f"<div class='mf-card-reason'>{row_dict['Alasan']}</div>",
-                            unsafe_allow_html=True,
-                        )
-                        st.space("stretch")
-
-                        if is_warm and on_add_watch_callback is not None:
-                            btn_l, btn_r = st.columns(2, gap="small")
-                            with btn_l:
-                                if st.button(
-                                    "Detail",
-                                    key=f"uni_detail_{mid}_{row_dict['Rank']}",
-                                    width="stretch",
-                                ):
-                                    show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
-                            with btn_r:
-                                if st.button(
-                                    "Ditonton",
-                                    key=f"uni_add_{mid}_{row_dict['Rank']}",
-                                    type="primary",
-                                    width="stretch",
-                                ):
-                                    on_add_watch_callback(row_dict["Judul Film"])
-                                    st.rerun()
-                        else:
-                            if st.button(
-                                "Detail film",
-                                key=f"uni_detail_{mid}_{row_dict['Rank']}",
-                                width="stretch",
-                            ):
-                                show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
-
-    st.space("small")
-    with st.expander("Detail model dan evaluasi"):
-        tab_flow, tab_loo, tab_bench = st.tabs([
-            "Alur rekomendasi saat ini",
-            "Inspeksi evaluasi LOO (Warm-Start)",
-            "Benchmark global MovieLens 1M",
-        ])
-
-        with tab_flow:
-            n_warm = int((unified_df["Tipe"] == "Warm-Start").sum())
-            n_cold = int((unified_df["Tipe"] != "Warm-Start").sum())
-            f1, f2, f3 = st.columns(3)
-            f1.metric("Input riwayat user", f"{int(x_u.sum())} film")
-            f2.metric("Dari jalur Warm-Start (Eq. 10-11)", f"{n_warm} film")
-            f3.metric("Dari jalur Cold-Start (Eq. 9)", f"{n_cold} film")
-
-            st.caption(
-                "Film katalog aktif diprediksi menggunakan Modified SLIM Closed-Form (w0=1.0, w1=0.25, lambda1=300, gamma1=800, beta=0). "
-                "Film baru dengan 0 penonton diprediksi menggunakan Metadata Alignment EASE Closed-Form (Eq. 9)."
+        cmp1, cmp2 = st.columns(2, gap="medium")
+        with cmp1:
+            st.markdown(
+                "<div class='mf-compare-card-orange'>"
+                "<div class='mf-spec-label' style='color:#FDBA74'>STATUS ROUTING MAREC</div>"
+                "<div style='font-size:1.25rem;font-weight:800;color:#FFFFFF;margin:0.2rem 0'>Jalur Cold-Start Aktif</div>"
+                "<div style='font-size:0.8rem;color:#D5D9E2'>Belum ada histori klik, sehingga MARec otomatis memakai Metadata Alignment (Sentence-BERT). Saat interaksi penonton mulai terkumpul, bobot otomatis bergeser ke jalur Warm-Start.</div>"
+                "</div>",
+                unsafe_allow_html=True,
             )
-            st.dataframe(
-                unified_df[["Rank", "Tipe", "Model", "Judul Film", "Jumlah Klik Historis", "Skor Prediksi", "MatchPct"]],
-                hide_index=True,
-                width="stretch",
+        with cmp2:
+            st.markdown(
+                "<div class='mf-compare-card-accent'>"
+                "<div class='mf-spec-label' style='color:#FCA5A5'>TARGET AUDIENS UTAMA (MAREC)</div>"
+                f"<div style='font-size:1.25rem;font-weight:800;color:#FFFFFF;margin:0.2rem 0'>{best_seg['Segmen Audiens']} · Skor {best_seg['Skor MARec']:.4f}</div>"
+                f"<div style='font-size:0.8rem;color:#E2E5EC'>Langsung masuk <strong>Peringkat #{best_seg['_rank_cold']}</strong> di film baru & <strong>#{best_seg['_rank_full']}</strong> di katalog penuh (tanpa MARec/CF murni: 0.0000). Sudah tayang di Beranda.</div>"
+                "</div>",
+                unsafe_allow_html=True,
             )
 
-        with tab_loo:
-            default_uid = selected_uid if (selected_mode == "Profil penonton MovieLens" and selected_uid is not None) else 25
+        st.markdown("<div style='height:0.6rem'></div>", unsafe_allow_html=True)
+        st.caption("Prediksi distribusi otomatis ke seluruh segmen audiens penonton:")
+        st.dataframe(
+            seg_df[["Segmen Audiens", "Skor MARec", "Rank di Film Baru", "Rank di Seluruh Katalog"]],
+            hide_index=True,
+            width="stretch",
+        )
+
+
+# ==============================================================================
+# TAB 3: EVALUASI (PERBANDINGAN WARM vs COLD + CONTOH PERHITUNGAN NYATA)
+# ==============================================================================
+def render_evaluation_tab(
+    warm_engine_exact,
+    warm_engine_time,
+    X_train_warm_time,
+    cold_split: dict,
+    warm_data: dict,
+    users: pd.DataFrame = None,
+):
+    movies = cold_split["movies"]
+
+    st.markdown(
+        "<div class='mf-section-bar' style='margin-top:0.35rem'>"
+        "<div><span class='mf-bar-accent-red'></span><h3 class='mf-section-heading'>Perbandingan performa Warm-Start vs Cold-Start</h3></div>"
+        "<p class='mf-section-sub'>Ringkasan hasil evaluasi penuh pada MovieLens 1M (6.040 user, 3.706 film)</p>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    k1, k2, k3 = st.columns(3, gap="medium")
+    with k1:
+        st.markdown(
+            "<div class='mf-compare-card-accent'>"
+            "<div class='mf-spec-label' style='color:#FCA5A5'>WARM-START (6.040 USER · LOO)</div>"
+            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.7298</div>"
+            "<div style='font-size:0.84rem;color:#FDBA74;font-weight:600'>NDCG@10: 0.4585 (+8.9% vs Exact Eq. 11)</div>"
+            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>Baseline EASE: 0.6656 | Exact Eq. 11: 0.6993</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+    with k2:
+        st.markdown(
+            "<div class='mf-compare-card-orange'>"
+            "<div class='mf-spec-label' style='color:#FDBA74'>ITEM COLD-START (741 FILM · 0 KLIK)</div>"
+            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.2533</div>"
+            "<div style='font-size:0.84rem;color:#FCA5A5;font-weight:600'>NDCG@10: 0.2699 (3.8x lipat vs Pure EASE)</div>"
+            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>Pure EASE: 0.0663 | BoW MARec: 0.2399 | +SBERT: 0.2533</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+    with k3:
+        st.markdown(
+            "<div class='mf-compare-card'>"
+            "<div class='mf-spec-label' style='color:#D1D5DF'>USER COLD-START (1.208 USER · 0 KLIK)</div>"
+            "<div style='font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0.15rem 0'>HR@10: 0.4934</div>"
+            "<div style='font-size:0.84rem;color:#FDBA74;font-weight:600'>NDCG@10: 0.5117 (+2.1% vs Popularity)</div>"
+            "<div style='font-size:0.78rem;color:#A7AEBC;margin-top:0.25rem'>Popularity Baseline: 0.4833 | Dual-MARec Demografi: 0.4934</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
+
+    ch1, ch2 = st.columns(2, gap="large")
+    with ch1:
+        st.markdown("**Warm-Start Leave-One-Out (6.040 User, 100 Negatif)**")
+        warm_chart_df = pd.DataFrame({
+            "Metode": ["1. EASE", "2. Approx Eq.11", "3. Exact Eq.11", "4. Time-Aware"],
+            "HR@10": [0.6656, 0.6959, 0.6993, 0.7298],
+            "NDCG@10": [0.4067, 0.4195, 0.4211, 0.4585],
+        }).set_index("Metode")
+        st.bar_chart(warm_chart_df, horizontal=True, stack=False, color=["#E5192E", "#FF7A2F"])
+    with ch2:
+        st.markdown("**Item Cold-Start (741 Film Baru, 0 Klik Training)**")
+        cold_chart_df = pd.DataFrame({
+            "Metode": ["1. Pure EASE", "2. ItemKNN", "3. MARec BoW", "4. MARec SBERT"],
+            "HR@10": [0.0663, 0.1425, 0.2399, 0.2533],
+            "NDCG@10": [0.0746, 0.1400, 0.2570, 0.2699],
+        }).set_index("Metode")
+        st.bar_chart(cold_chart_df, horizontal=True, stack=False, color=["#E5192E", "#FF7A2F"])
+
+    bench_df = pd.DataFrame([
+        {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "Pure EASE (CF Murni)", "HR@10": 0.0663, "NDCG@10": 0.0746},
+        {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "ItemKNN (Content-Based)", "HR@10": 0.1425, "NDCG@10": 0.1400},
+        {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "MARec Eq. 9 (BoW / TF-IDF)", "HR@10": 0.2399, "NDCG@10": 0.2570},
+        {"Skenario": "Item Cold-Start (741 film, 0 klik)", "Metode": "MARec Eq. 9 + Sentence-BERT", "HR@10": 0.2533, "NDCG@10": 0.2699},
+        {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "EASE Baseline", "HR@10": 0.6656, "NDCG@10": 0.4067},
+        {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "MARec Modified SLIM Eq. 11 (Approx)", "HR@10": 0.6959, "NDCG@10": 0.4195},
+        {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "MARec Modified SLIM Eq. 11 (Exact)", "HR@10": 0.6993, "NDCG@10": 0.4211},
+        {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "Time-Aware Exact Eq. 11", "HR@10": 0.7298, "NDCG@10": 0.4585},
+        {"Skenario": "User Cold-Start (1.208 user baru, 0 klik)", "Metode": "Popularity Baseline", "HR@10": 0.4833, "NDCG@10": 0.5025},
+        {"Skenario": "User Cold-Start (1.208 user baru, 0 klik)", "Metode": "Dual-MARec User Demografi", "HR@10": 0.4934, "NDCG@10": 0.5117},
+    ])
+    st.dataframe(bench_df, hide_index=True, width="stretch")
+
+    st.markdown(
+        "<div class='mf-section-bar'>"
+        "<div><span class='mf-bar-accent-orange'></span><h3 class='mf-section-heading'>Use-Case Example</h3></div>"
+        "<p class='mf-section-sub'>Perbandingan peringkat target Ground Truth antara Exact Eq. 11 (Binary) dan Time-Aware Exact Eq. 11</p>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    with st.container(border=True):
+        u_sel_col, u_info_col = st.columns([0.95, 2.65], gap="large", vertical_alignment="center")
+        with u_sel_col:
             eval_uid = int(
                 st.number_input(
-                    "ID Penonton MovieLens (1 - 6040)",
+                    "Pilih ID Penonton MovieLens (1 - 6040)",
                     min_value=1,
                     max_value=6040,
-                    value=default_uid,
-                    key="unified_loo_uid",
+                    value=25,
+                    key="eval_tab_uid",
                 )
             )
-            test_df = warm_data["test_df"]
-            u_row = test_df[test_df["UserID"] == eval_uid].iloc[0]
-            u_idx = int(u_row["u_idx"])
-            gt_i_idx = int(u_row["i_idx"])
-            gt_title = movies.iloc[gt_i_idx]["TitleRaw"]
-            x_u_warm = warm_data["X_train_warm"][u_idx].toarray().flatten()
 
-            loo_df, target_rank, user_hr, user_ndcg = warm_engine.rank_user_loo_candidates(
-                x_u=x_u_warm,
-                pos_item_idx=gt_i_idx,
-                neg_item_indices=warm_data["neg_samples"][u_idx],
-                movies=movies,
-                top_k=10,
+        test_df = warm_data["test_df"]
+        u_row = test_df[test_df["UserID"] == eval_uid].iloc[0]
+        u_idx = int(u_row["u_idx"])
+        gt_i_idx = int(u_row["i_idx"])
+        x_u_bin = warm_data["X_train_warm"][u_idx].toarray().flatten()
+        x_u_time = X_train_warm_time[u_idx].toarray().flatten()
+        negs_u = warm_data["neg_samples"][u_idx]
+
+        watched_idx_u = np.where(x_u_bin > 0)[0]
+        watched_movies_u = movies.iloc[watched_idx_u]
+        genre_counts: dict[str, int] = {}
+        for g_str in watched_movies_u["Genres"].dropna():
+            for g in str(g_str).split("|"):
+                g = g.strip()
+                if g:
+                    genre_counts[g] = genre_counts.get(g, 0) + 1
+        top_genres = [g for g, _ in sorted(genre_counts.items(), key=lambda kv: -kv[1])[:3]]
+
+        meta_parts = []
+        if users is not None:
+            u_meta_df = users[users["UserID"] == eval_uid]
+            if not u_meta_df.empty:
+                um = u_meta_df.iloc[0]
+                meta_parts.append(GENDER_MAP.get(um["Gender"], str(um["Gender"])))
+                meta_parts.append(AGE_MAP.get(int(um["Age"]), str(um["Age"])))
+                meta_parts.append(OCCUPATION_MAP.get(int(um["Occupation"]), str(um["Occupation"])))
+        meta_str = " · ".join(meta_parts) if meta_parts else f"User #{eval_uid}"
+        genre_str = ", ".join(top_genres) if top_genres else "-"
+
+        recent_titles = [
+            f"{_normalize_movielens_title(r['TitleRaw'])} ({r['Year']})"
+            for _, r in watched_movies_u.head(5).iterrows()
+        ]
+        recent_chips = "".join(f"<span class='mf-chip'>{t}</span>" for t in recent_titles)
+
+        with u_info_col:
+            st.markdown(
+                "<div style='padding: 0.45rem 0 0.55rem 0'>"
+                f"<div style='font-size:0.96rem;font-weight:700;color:#FFFFFF;margin-bottom:0.48rem'>"
+                f"Profil Penonton #{eval_uid} <span style='color:#9DA4B4;font-weight:500'>· {meta_str} ({len(watched_idx_u)} film ditonton)</span>"
+                f"</div>"
+                f"<div style='font-size:0.86rem;color:#D5D9E2;margin-bottom:0.68rem'>"
+                f"Genre favorit: <strong style='color:#FDBA74'>{genre_str}</strong>"
+                f"</div>"
+                f"<div class='mf-watched-chips' style='margin-top:0;gap:0.45rem'>{recent_chips}</div>"
+                "</div>",
+                unsafe_allow_html=True,
             )
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Histori Warm Train", f"{int(x_u_warm.sum())} film")
-            m2.metric("Rank Target (101 kandidat)", f"#{target_rank}")
-            m3.metric("HR@10", f"{user_hr:.4f}")
-            m4.metric("NDCG@10", f"{user_ndcg:.4f}")
-            st.caption(f"Target klik terakhir (Ground Truth): {gt_title}")
-            st.dataframe(
-                loo_df[["Rank", "Judul Film", "Skor Prediksi", "Status"]],
-                hide_index=True,
-                width="stretch",
-            )
 
-        with tab_bench:
-            bench_df = pd.DataFrame([
-                {"Skenario": "Cold-Start (741 film, 0 klik)", "Metode": "Pure EASE (CF Murni)", "HR@10": 0.0663, "NDCG@10": 0.0746},
-                {"Skenario": "Cold-Start (741 film, 0 klik)", "Metode": "MARec Alignment (Eq. 9)", "HR@10": 0.2401, "NDCG@10": 0.2571},
-                {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "EASE Baseline (Repo)", "HR@10": 0.6656, "NDCG@10": 0.4067},
-                {"Skenario": "Warm-Start (6.040 user, LOO 100 neg)", "Metode": "MARec Modified SLIM (Eq. 10-11)", "HR@10": 0.6959, "NDCG@10": 0.4195},
-                {"Skenario": "Warm-Start (Paper Tabel 8, He NCF)", "Metode": "MARec Eq. 10-11 (Referensi Paper)", "HR@10": 0.7301, "NDCG@10": 0.4560},
-            ])
-            st.dataframe(bench_df, hide_index=True, width="stretch")
+    st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
 
-            if st.button("Jalankan evaluasi live 6.040 user (Warm Split)", key="unified_live_eval_btn"):
-                with st.spinner("Menghitung evaluasi Leave-One-Out untuk 6.040 penonton..."):
-                    scores_mat = warm_engine.predict_scores_matrix(warm_data["X_train_warm"])
-                    live_res = evaluate_warm_leave_one_out(scores_mat, warm_data["test_df"], warm_data["neg_samples"], ks=(5, 10))
-                l1, l2, l3, l4 = st.columns(4)
-                l1.metric("Live HR@5", f"{live_res['HR@5']:.4f}")
-                l2.metric("Live NDCG@5", f"{live_res['NDCG@5']:.4f}")
-                l3.metric("Live HR@10", f"{live_res['HR@10']:.4f}")
-                l4.metric("Live NDCG@10", f"{live_res['NDCG@10']:.4f}")
+    loo_exact_df, rank_exact, hr_exact, ndcg_exact = warm_engine_exact.rank_user_loo_candidates(
+        x_u=x_u_bin, pos_item_idx=gt_i_idx, neg_item_indices=negs_u, movies=movies, top_k=10
+    )
+    loo_time_df, rank_time, hr_time, ndcg_time = warm_engine_time.rank_user_loo_candidates(
+        x_u=x_u_time, pos_item_idx=gt_i_idx, neg_item_indices=negs_u, movies=movies, top_k=10
+    )
+
+    rank_delta = rank_exact - rank_time
+    delta_rank_html = (
+        f"<div class='mf-eval-delta'>+{rank_delta} posisi lebih baik</div>"
+        if rank_delta > 0
+        else (f"<div class='mf-eval-delta-muted'>{rank_delta} posisi</div>" if rank_delta < 0 else "<div class='mf-eval-delta-muted'>Posisi sama</div>")
+    )
+    delta_hr_val = hr_time - hr_exact
+    delta_hr_html = (
+        f"<div class='mf-eval-delta'>{delta_hr_val:+.4f}</div>"
+        if delta_hr_val > 0
+        else "<div class='mf-eval-delta-muted'>Sama</div>"
+    )
+    delta_ndcg_val = ndcg_time - ndcg_exact
+    delta_ndcg_html = (
+        f"<div class='mf-eval-delta'>{delta_ndcg_val:+.4f}</div>"
+        if delta_ndcg_val > 1e-4
+        else (f"<div class='mf-eval-delta-muted'>{delta_ndcg_val:+.4f}</div>" if delta_ndcg_val < -1e-4 else "<div class='mf-eval-delta-muted'>Sama</div>")
+    )
+
+    c_before, c_after = st.columns(2, gap="large")
+    with c_before:
+        st.markdown("**Exact Eq. 11 (Binary)**")
+        st.markdown(
+            "<div class='mf-eval-mini-row'>"
+            f"<div><div class='mf-spec-label'>RANK TARGET</div><div class='mf-eval-mini-val'>#{rank_exact}</div><div class='mf-eval-delta-muted'>dari 101 kandidat</div></div>"
+            f"<div><div class='mf-spec-label'>HR@10</div><div class='mf-eval-mini-val'>{hr_exact:.4f}</div><div class='mf-eval-delta-muted'>baseline exact</div></div>"
+            f"<div><div class='mf-spec-label'>NDCG@10</div><div class='mf-eval-mini-val'>{ndcg_exact:.4f}</div><div class='mf-eval-delta-muted'>baseline exact</div></div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        st.dataframe(loo_exact_df[["Rank", "Judul Film", "Skor Prediksi", "Status"]], hide_index=True, width="stretch")
+    with c_after:
+        st.markdown("**Time-Aware Exact Eq. 11**")
+        st.markdown(
+            "<div class='mf-eval-mini-row mf-eval-mini-row-accent'>"
+            f"<div><div class='mf-spec-label' style='color:#FCA5A5'>RANK TARGET</div><div class='mf-eval-mini-val'>#{rank_time}</div>{delta_rank_html}</div>"
+            f"<div><div class='mf-spec-label' style='color:#FCA5A5'>HR@10</div><div class='mf-eval-mini-val'>{hr_time:.4f}</div>{delta_hr_html}</div>"
+            f"<div><div class='mf-spec-label' style='color:#FCA5A5'>NDCG@10</div><div class='mf-eval-mini-val'>{ndcg_time:.4f}</div>{delta_ndcg_html}</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        st.dataframe(loo_time_df[["Rank", "Judul Film", "Skor Prediksi", "Status"]], hide_index=True, width="stretch")

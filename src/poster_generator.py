@@ -273,7 +273,7 @@ def render_movie_poster_bytes(
     year: str,
     badge_text: str = "",
     badge_kind: str = "new",
-    font_theme: str = "real_poster_v4",
+    font_theme: str = "real_poster_v5",
 ) -> bytes:
     """Mengambil poster asli film (cached di disk) dengan fallback poster editorial rasio 2:3."""
     _ = font_theme
@@ -293,10 +293,9 @@ def render_movie_poster_bytes(
         bbox = draw.textbbox((0, 0), tag_text, font=font_tag)
         tw = (bbox[2] - bbox[0]) + 24
         th = (bbox[3] - bbox[1]) + 14
-        # Bayangan tipis untuk kontras pada poster berwarna terang
-        draw.rectangle([16, 16, 16 + tw + 2, 16 + th + 2], fill=(16, 14, 12))
-        draw.rectangle([14, 14, 14 + tw, 14 + th], fill=(217, 68, 38), outline=(255, 228, 214), width=1)
-        draw.text((26, 20), tag_text, fill=(255, 252, 248), font=font_tag)
+        draw.rectangle([16, 16, 16 + tw + 2, 16 + th + 2], fill=(12, 13, 16))
+        draw.rectangle([14, 14, 14 + tw, 14 + th], fill=(225, 29, 46), outline=(255, 224, 228), width=1)
+        draw.text((26, 20), tag_text, fill=(255, 255, 255), font=font_tag)
 
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=90)

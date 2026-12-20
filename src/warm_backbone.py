@@ -1,20 +1,116 @@
 """
-[MODUL WARM-START] Backbone Model untuk Warm-Start Recommendation
-PIC: Ase (Warm-Start Item Recommendation)
+[MODUL WARM-START & UNIFIED] Backbone Model MARec Modified SLIM (Eq. 10 & 11)
+PIC: Ase (Warm-Start Item Recommendation + Novelty Time-Aware MARec)
 
 Referensi Paper MARec (Monteil et al., 2024):
 - Section 3.4 & Section 4.5 (Tabel 8 - MovieLens 1M Warm Split):
   Modified SLIM / Weighted Least Squares Closed-Form (Persamaan 10 & 11)
   Hyperparameter resmi paper untuk MovieLens 1M:
   w0 = 1.0, w1 = 0.25, lambda1 = 300.0, gamma1 = 800.0, beta = 0 (B = 0).
+
+Peningkatan:
+1. Exact Per-Item Weighting W_i (Eq. 11 eksak via Woodbury Matrix Identity):
+   X^T W_i X = w1 * (X^T X) + (w0 - w1) * (X_{U_i}^T X_{U_i})
+2. Novelty — Time-Aware Recency Weighting pada matriks interaksi X berbasis timestamp.
 """
 
 import os
 import time
 import numpy as np
 import pandas as pd
+from scipy import sparse
+from joblib import Parallel, delayed
 
-WARM_EQ11_CACHE = os.path.join("models", "warm_marec_eq11_ml1m.npy")
+WARM_EXACT_CACHE = os.path.join("models", "warm_marec_exact_eq11_ml1m.npy")
+WARM_TIME_CACHE = os.path.join("models", "warm_marec_time_eq11_ml1m.npy")
+
+
+def build_time_aware_interaction_matrix(
+    train_df: pd.DataFrame,
+    num_users: int,
+    num_items: int,
+    decay_lambda: float = 1.5,
+) -> sparse.csr_matrix:
+    """
+    Novelty (Time-Aware MARec):
+    Memberikan bobot peluruhan eksponensial berbasis urutan waktu per user:
+        w_{u,i} = exp(-decay_lambda * (1 - rank_waktu_relatif))
+    Interaksi paling baru bernilai 1.0, interaksi terlama bernilai exp(-decay_lambda).
+    """
+    if decay_lambda <= 0.0:
+        vals = np.ones(len(train_df), dtype=np.float32)
+    else:
+        df = train_df[["u_idx", "i_idx", "Timestamp"]].copy()
+        t_min = df.groupby("u_idx")["Timestamp"].transform("min")
+        t_max = df.groupby("u_idx")["Timestamp"].transform("max")
+        span = (t_max - t_min).replace(0, 1)
+        age = (t_max - df["Timestamp"]) / span
+        vals = np.exp(-decay_lambda * age.values).astype(np.float32)
+
+    return sparse.csr_matrix(
+        (vals, (train_df["u_idx"].values, train_df["i_idx"].values)),
+        shape=(num_users, num_items),
+        dtype=np.float32,
+    )
+
+
+def _solve_exact_eq11_chunk(
+    item_indices: np.ndarray,
+    X_csc_indices: np.ndarray,
+    X_csc_indptr: np.ndarray,
+    X_csr_data: np.ndarray,
+    X_csr_indices: np.ndarray,
+    X_csr_indptr: np.ndarray,
+    num_users: int,
+    num_items: int,
+    W_all: np.ndarray,
+    inv_A0: np.ndarray,
+    RHS: np.ndarray,
+    Theta0: np.ndarray,
+    w0: float,
+    w1: float,
+    gamma1: float,
+) -> np.ndarray:
+    """
+    Menyelesaikan kolom Theta_{., i} secara EKSAK sesuai Persamaan (11) paper MARec
+    menggunakan Sherman-Morrison (Gamma^(i)) + Woodbury (per-item W_i) dengan
+    prekomputasi W_all = X @ inv_A0 agar sangat cepat tanpa perkalian ulang.
+    """
+    X_csr = sparse.csr_matrix((X_csr_data, X_csr_indices, X_csr_indptr), shape=(num_users, num_items))
+    delta_w = w0 - w1
+    inv_delta_w = 1.0 / delta_w if delta_w > 0 else 0.0
+    inv_A0_diag = np.diag(inv_A0)
+
+    out = np.zeros((num_items, len(item_indices)), dtype=np.float32)
+    for local_pos, i in enumerate(item_indices):
+        b_i = RHS[:, i]
+        a_col = inv_A0[:, i]
+        denom_g = 1.0 + gamma1 * inv_A0_diag[i]
+        coeff_g = gamma1 / denom_g
+        y_i = Theta0[:, i] - (coeff_g * np.dot(a_col, b_i)) * a_col
+
+        start, end = X_csc_indptr[i], X_csc_indptr[i + 1]
+        u_pos = X_csc_indices[start:end]
+        r_i = len(u_pos)
+
+        if r_i == 0 or delta_w <= 0:
+            out[:, local_pos] = y_i
+            continue
+
+        # W_all[u_pos] == U @ inv_A0 (tanpa perkalian matriks ulang!)
+        # W_all[u_pos, i] == U @ a_col (karena inv_A0 simetris!)
+        U = X_csr[u_pos]
+        U_a = W_all[u_pos, i]
+        V = W_all[u_pos] - (coeff_g * U_a)[:, None] * a_col[None, :]
+
+        S = np.asarray(U @ V.T, dtype=np.float32)
+        S.flat[:: r_i + 1] += inv_delta_w
+
+        Uy = np.asarray(U @ y_i).ravel()
+        z = np.linalg.solve(S, Uy)
+        out[:, local_pos] = (y_i - V.T @ z).astype(np.float32)
+
+    return out
 
 
 class MARecWarmEngine:
@@ -26,23 +122,38 @@ class MARecWarmEngine:
         w1: float = 0.25,
         lambda1: float = 300.0,
         gamma1: float = 800.0,
+        exact_wi: bool = True,
+        time_decay: float = 0.0,
     ):
         self.w0 = w0
         self.w1 = w1
         self.lambda1 = lambda1
         self.gamma1 = gamma1
+        self.exact_wi = exact_wi
+        self.time_decay = time_decay
         self.Theta_warm = None
         self.train_time_ = 0.0
         self.is_placeholder = False
 
-    def fit(self, X_train_warm, G: np.ndarray = None, d_vec: np.ndarray = None, cache_path: str = WARM_EQ11_CACHE):
+    def fit(
+        self,
+        X_train_warm,
+        G: np.ndarray = None,
+        d_vec: np.ndarray = None,
+        cache_path: str = None,
+        n_jobs: int = -1,
+    ):
         """
         Melatih matriks bobot item-ke-item Theta secara analitik (Closed-Form Eq. 11):
         Theta_.i = (X^T W_i X + lambda1 * I + Gamma^(i))^(-1) (X^T W_i X_.i)
         dengan beta = 0 (B = 0) untuk kondisi Warm-Start murni.
         """
         t0 = time.time()
-        num_items = X_train_warm.shape[1]
+        X_csr = X_train_warm.tocsr().astype(np.float32)
+        num_users, num_items = X_csr.shape
+
+        if cache_path is None:
+            cache_path = WARM_TIME_CACHE if self.time_decay > 0 else WARM_EXACT_CACHE
 
         if cache_path and os.path.exists(cache_path):
             cached = np.load(cache_path)
@@ -51,21 +162,47 @@ class MARecWarmEngine:
                 self.train_time_ = time.time() - t0
                 return self
 
-        XtX = (X_train_warm.T @ X_train_warm).toarray().astype(np.float32)
-
-        # Basis kernel A0 = w1 * (X^T X) + lambda1 * I dan sisi kanan RHS = w0 * (X^T X)
+        XtX = (X_csr.T @ X_csr).toarray().astype(np.float32)
         A0 = self.w1 * XtX + self.lambda1 * np.eye(num_items, dtype=np.float32)
-        inv_A0 = np.linalg.inv(A0)
-        RHS = self.w0 * XtX
+        inv_A0 = np.linalg.inv(A0).astype(np.float32)
+        RHS = (self.w0 * XtX).astype(np.float32)
+        Theta0 = (inv_A0 @ RHS).astype(np.float32)
 
-        # Solusi awal sebelum penalti diagonal Gamma^(i)
-        Theta0 = inv_A0 @ RHS
+        if not self.exact_wi:
+            # Versi cepat aproksimasi (Sherman-Morrison saja)
+            inv_A0_diag = np.diag(inv_A0)
+            denom = 1.0 + self.gamma1 * inv_A0_diag
+            numer = self.gamma1 * np.sum(inv_A0 * RHS.T, axis=1)
+            Theta = Theta0 - inv_A0 * (numer / denom)[np.newaxis, :]
+        else:
+            # Versi EKSAK Eq. 11 paper: precompute W_all = X @ inv_A0 sekali saja!
+            W_all = (X_csr @ inv_A0).astype(np.float32)
+            X_csc = X_csr.tocsc()
+            n_workers = min(8, os.cpu_count() or 4) if n_jobs == -1 else max(1, n_jobs)
+            n_chunks = min(n_workers * 2, num_items)
+            chunks = np.array_split(np.arange(num_items), n_chunks)
 
-        # Terapkan penalti diagonal Gamma^(i) (gamma1 pada posisi i, i) via Sherman-Morrison Rank-1
-        inv_A0_diag = np.diag(inv_A0)
-        denom = 1.0 + self.gamma1 * inv_A0_diag
-        numer = self.gamma1 * np.sum(inv_A0 * RHS.T, axis=1)
-        Theta = Theta0 - inv_A0 * (numer / denom)[np.newaxis, :]
+            results = Parallel(n_jobs=n_workers, prefer="threads")(
+                delayed(_solve_exact_eq11_chunk)(
+                    chunk,
+                    X_csc.indices,
+                    X_csc.indptr,
+                    X_csr.data,
+                    X_csr.indices,
+                    X_csr.indptr,
+                    num_users,
+                    num_items,
+                    W_all,
+                    inv_A0,
+                    RHS,
+                    Theta0,
+                    self.w0,
+                    self.w1,
+                    self.gamma1,
+                )
+                for chunk in chunks
+            )
+            Theta = np.hstack(results)
 
         self.Theta_warm = Theta.astype(np.float32)
         self.train_time_ = time.time() - t0
