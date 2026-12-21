@@ -114,7 +114,7 @@ def fetch_movie_synopsis(title: str, year: str) -> str:
             "redirects": 1,
         })
         req = urllib.request.Request(f"https://en.wikipedia.org/w/api.php?{q}", headers=WIKI_HEADERS)
-        with urllib.request.urlopen(req, timeout=4) as resp:
+        with urllib.request.urlopen(req, timeout=1.8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
 
         pages = data.get("query", {}).get("pages", {})
@@ -181,7 +181,7 @@ def _fetch_real_poster_image(title: str, year: str, width: int = 360, height: in
     if tmdb_url:
         try:
             req = urllib.request.Request(tmdb_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=1.8) as resp:
                 raw_bytes = resp.read()
             img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
             img = ImageOps.fit(img, (width, height), method=Image.Resampling.LANCZOS)
@@ -207,7 +207,7 @@ def _fetch_real_poster_image(title: str, year: str, width: int = 360, height: in
             "redirects": 1,
         })
         req = urllib.request.Request(f"https://en.wikipedia.org/w/api.php?{q}", headers=WIKI_HEADERS)
-        with urllib.request.urlopen(req, timeout=4) as resp:
+        with urllib.request.urlopen(req, timeout=1.8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
 
         pages = data.get("query", {}).get("pages", {})
@@ -231,7 +231,7 @@ def _fetch_real_poster_image(title: str, year: str, width: int = 360, height: in
             return None
 
         img_req = urllib.request.Request(img_url, headers=WIKI_HEADERS)
-        with urllib.request.urlopen(img_req, timeout=5) as img_resp:
+        with urllib.request.urlopen(img_req, timeout=1.8) as img_resp:
             raw_bytes = img_resp.read()
 
         img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")

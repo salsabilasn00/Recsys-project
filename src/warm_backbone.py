@@ -18,8 +18,8 @@ import os
 import time
 import numpy as np
 import pandas as pd
+from scipy import linalg as sp_linalg
 from scipy import sparse
-from joblib import Parallel, delayed
 
 WARM_EXACT_CACHE = os.path.join("models", "warm_marec_exact_eq11_ml1m.npy")
 WARM_TIME_CACHE = os.path.join("models", "warm_marec_time_eq11_ml1m.npy")
@@ -58,16 +58,13 @@ def build_time_aware_interaction_matrix(
     )
 
 
-def _solve_exact_eq11_chunk(
-    item_indices: np.ndarray,
+def _solve_exact_eq11_all(
     X_csc_indices: np.ndarray,
     X_csc_indptr: np.ndarray,
-    X_csr_data: np.ndarray,
-    X_csr_indices: np.ndarray,
-    X_csr_indptr: np.ndarray,
-    num_users: int,
     num_items: int,
     W_all: np.ndarray,
+    K_gram: np.ndarray,
+    X_Theta0: np.ndarray,
     inv_A0: np.ndarray,
     RHS: np.ndarray,
     Theta0: np.ndarray,
@@ -76,43 +73,46 @@ def _solve_exact_eq11_chunk(
     gamma1: float,
 ) -> np.ndarray:
     """
-    Menyelesaikan kolom Theta_{., i} secara EKSAK sesuai Persamaan (11) paper MARec
-    menggunakan Sherman-Morrison (Gamma^(i)) + Woodbury (per-item W_i) dengan
-    prekomputasi W_all = X @ inv_A0 agar sangat cepat tanpa perkalian ulang.
+    Menyelesaikan seluruh kolom Theta_{., i} secara EKSAK sesuai Persamaan (11) paper MARec
+    menggunakan Sherman-Morrison (Gamma^(i)) + Woodbury (per-item W_i) dengan matriks Gram
+    ter-prekomputasi K_gram = X @ W_all^T dan X_Theta0 = X @ Theta0 (tanpa perkalian matriks
+    O(|I| * r_i^2) berulang dan tanpa thread contention OpenBLAS).
     """
-    X_csr = sparse.csr_matrix((X_csr_data, X_csr_indices, X_csr_indptr), shape=(num_users, num_items))
     delta_w = w0 - w1
-    inv_delta_w = 1.0 / delta_w if delta_w > 0 else 0.0
+    inv_delta_w = np.float32(1.0 / delta_w) if delta_w > 0 else np.float32(0.0)
     inv_A0_diag = np.diag(inv_A0)
 
-    out = np.zeros((num_items, len(item_indices)), dtype=np.float32)
-    for local_pos, i in enumerate(item_indices):
+    out = np.empty((num_items, num_items), dtype=np.float32)
+    for i in range(num_items):
         b_i = RHS[:, i]
         a_col = inv_A0[:, i]
-        denom_g = 1.0 + gamma1 * inv_A0_diag[i]
-        coeff_g = gamma1 / denom_g
-        y_i = Theta0[:, i] - (coeff_g * np.dot(a_col, b_i)) * a_col
+        denom_g = 1.0 + gamma1 * float(inv_A0_diag[i])
+        coeff_g = np.float32(gamma1 / denom_g)
+        c_i = np.float32(coeff_g * float(np.dot(a_col, b_i)))
+        y_i = Theta0[:, i] - c_i * a_col
 
         start, end = X_csc_indptr[i], X_csc_indptr[i + 1]
-        u_pos = X_csc_indices[start:end]
-        r_i = len(u_pos)
+        r_i = end - start
 
         if r_i == 0 or delta_w <= 0:
-            out[:, local_pos] = y_i
+            out[:, i] = y_i
             continue
 
-        # W_all[u_pos] == U @ inv_A0 (tanpa perkalian matriks ulang!)
-        # W_all[u_pos, i] == U @ a_col (karena inv_A0 simetris!)
-        U = X_csr[u_pos]
+        u_pos = X_csc_indices[start:end]
         U_a = W_all[u_pos, i]
-        V = W_all[u_pos] - (coeff_g * U_a)[:, None] * a_col[None, :]
 
-        S = np.asarray(U @ V.T, dtype=np.float32)
+        # S = U @ V^T + (1 / delta_w) * I = K_gram[u_pos, u_pos] - coeff_g * (U_a @ U_a^T) + inv_delta_w * I
+        S = K_gram[u_pos][:, u_pos] - coeff_g * np.outer(U_a, U_a)
         S.flat[:: r_i + 1] += inv_delta_w
 
-        Uy = np.asarray(U @ y_i).ravel()
-        z = np.linalg.solve(S, Uy)
-        out[:, local_pos] = (y_i - V.T @ z).astype(np.float32)
+        # Uy = U @ y_i = (X @ Theta0)[u_pos, i] - c_i * U_a
+        Uy = X_Theta0[u_pos, i] - c_i * U_a
+
+        z = sp_linalg.solve(S, Uy, assume_a="pos", overwrite_a=True, overwrite_b=True, check_finite=False)
+
+        # V^T @ z = W_all[u_pos]^T @ z - coeff_g * (U_a . z) * a_col
+        Vz = W_all[u_pos].T @ z - np.float32(coeff_g * float(np.dot(U_a, z))) * a_col
+        out[:, i] = (y_i - Vz).astype(np.float32)
 
     return out
 
@@ -179,34 +179,26 @@ class MARecWarmEngine:
             numer = self.gamma1 * np.sum(inv_A0 * RHS.T, axis=1)
             Theta = Theta0 - inv_A0 * (numer / denom)[np.newaxis, :]
         else:
-            # Versi EKSAK Eq. 11 paper: precompute W_all = X @ inv_A0 sekali saja!
+            # Versi EKSAK Eq. 11 paper: precompute W_all, K_gram, dan X_Theta0 sekali saja!
             W_all = (X_csr @ inv_A0).astype(np.float32)
+            K_gram = (X_csr @ W_all.T).astype(np.float32)
+            X_Theta0 = (X_csr @ Theta0).astype(np.float32)
             X_csc = X_csr.tocsc()
-            n_workers = min(8, os.cpu_count() or 4) if n_jobs == -1 else max(1, n_jobs)
-            n_chunks = min(n_workers * 2, num_items)
-            chunks = np.array_split(np.arange(num_items), n_chunks)
 
-            results = Parallel(n_jobs=n_workers, prefer="threads")(
-                delayed(_solve_exact_eq11_chunk)(
-                    chunk,
-                    X_csc.indices,
-                    X_csc.indptr,
-                    X_csr.data,
-                    X_csr.indices,
-                    X_csr.indptr,
-                    num_users,
-                    num_items,
-                    W_all,
-                    inv_A0,
-                    RHS,
-                    Theta0,
-                    self.w0,
-                    self.w1,
-                    self.gamma1,
-                )
-                for chunk in chunks
+            Theta = _solve_exact_eq11_all(
+                X_csc.indices,
+                X_csc.indptr,
+                num_items,
+                W_all,
+                K_gram,
+                X_Theta0,
+                inv_A0,
+                RHS,
+                Theta0,
+                self.w0,
+                self.w1,
+                self.gamma1,
             )
-            Theta = np.hstack(results)
 
         self.Theta_warm = Theta.astype(np.float32)
         self.train_time_ = time.time() - t0
