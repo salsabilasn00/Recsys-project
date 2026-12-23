@@ -145,10 +145,10 @@ def show_movie_detail_dialog(movie_row: dict, on_add_watch_callback=None):
             unsafe_allow_html=True,
         )
 
-        if is_warm and on_add_watch_callback is not None:
+        if not is_live and on_add_watch_callback is not None:
             st.markdown("<div style='height:0.55rem'></div>", unsafe_allow_html=True)
             if st.button(
-                "Tandai sudah ditonton",
+                "Tonton",
                 key=f"dlg_add_{movie_row['MovieID']}",
                 type="primary",
                 width="stretch",
@@ -180,7 +180,13 @@ def _format_candidate_row(
         reason = "Banyak ditonton bersama riwayatmu"
         if len(watched_indices) > 0:
             contribs = unified_engine.Theta[watched_indices, idx]
-            top_src = np.argsort(-contribs)[:3]
+            if float(np.max(contribs)) > 1e-6:
+                top_src = np.argsort(-contribs)[:3]
+                prefix = "Karena kamu menonton"
+            else:
+                sims = G_norm[watched_indices, idx]
+                top_src = np.argsort(-sims)[:3]
+                prefix = "Mirip dengan"
             for pos in top_src:
                 src_m = movies.iloc[watched_indices[int(pos)]]
                 clean_src = _normalize_movielens_title(src_m["TitleRaw"])
@@ -191,7 +197,7 @@ def _format_candidate_row(
                     "genres": src_m["Genres"],
                     "year": src_m["Year"],
                 })
-            reason = f"Karena kamu menonton {related_watched[0]}"
+            reason = f"{prefix} {related_watched[0]}"
     else:
         reason = "Selaras dengan genre dan tema pilihanmu"
         if len(watched_indices) > 0:
@@ -259,6 +265,10 @@ def build_unified_recommendations(
     warm_clicks = np.asarray(warm_data["X_train_warm"].sum(axis=0)).flatten()
 
     raw_scores = unified_engine.predict_for_user_vector(x_u).copy()
+    watched_cold_idx = np.where((x_u > 0) & (roles != "train_warm"))[0]
+    if len(watched_cold_idx) > 0:
+        # Jika pengguna menonton film rilis baru (Cold-Start), gunakan kemiripan metadata G_norm
+        raw_scores += G_norm[watched_cold_idx].sum(axis=0)
     allowed_mask = (roles != "val_cold") & (~watched_mask)
     raw_scores[~allowed_mask] = -np.inf
 
@@ -273,7 +283,7 @@ def build_unified_recommendations(
     ]
 
     cold_scores = np.where(roles == "test_cold", raw_scores, -np.inf)
-    top_cold_idx = np.argsort(-cold_scores)[:5]
+    top_cold_idx = np.argsort(-cold_scores)[:top_k]
     new_candidates = [
         _format_candidate_row(
             int(idx), float(cold_scores[idx]), movies, roles, warm_clicks,
@@ -331,20 +341,28 @@ def build_unified_recommendations(
         candidates.append(live_row)
         new_candidates.append(live_row)
 
-    return _finalize_df(candidates, top_k), _finalize_df(new_candidates, 5)
+    return _finalize_df(candidates, top_k), _finalize_df(new_candidates, top_k)
 
 
-def _render_poster_grid(df: pd.DataFrame, key_prefix: str, cols_per_row: int = 5, on_add_watch_callback=None):
+def _render_poster_grid(
+    df: pd.DataFrame,
+    key_prefix: str,
+    cols_per_row: int = 5,
+    on_add_watch_callback=None,
+    compact: bool = False,
+):
     rows_list = list(df.iterrows())
+    grid_gap = "small" if compact else "medium"
+    max_title_len = 18 if compact else 23
     for row_start in range(0, len(rows_list), cols_per_row):
-        cols = st.columns(cols_per_row, gap="medium")
+        cols = st.columns(cols_per_row, gap=grid_gap)
         for col, (_, row) in zip(cols, rows_list[row_start : row_start + cols_per_row]):
             row_dict = row.to_dict()
             is_warm = row_dict["Tipe"] == "Warm-Start"
             is_live = "Live" in row_dict["Tipe"]
             mid = int(row_dict["MovieID"])
             clean_title = _normalize_movielens_title(row_dict["Judul Film"])
-            short_title = clean_title if len(clean_title) <= 23 else clean_title[:21] + "..."
+            short_title = clean_title if len(clean_title) <= max_title_len else clean_title[: max_title_len - 2] + "..."
             poster_tag = "Tayang perdana" if is_live else ("" if is_warm else "Baru rilis")
 
             with col:
@@ -358,33 +376,82 @@ def _render_poster_grid(df: pd.DataFrame, key_prefix: str, cols_per_row: int = 5
                 )
                 b64 = _bytes_to_b64(poster_bytes)
                 if is_warm:
-                    sub_html = f"{row_dict['Tahun']} · <span class='mf-match-pill'>{row_dict['MatchPct']}% cocok</span>"
+                    sub_html = f"{row_dict['Tahun']} · <span class='mf-match-pill'>{row_dict['MatchPct']}%</span>"
                 elif is_live:
-                    sub_html = f"<span class='mf-orange-dot'>●</span> {row_dict['Tahun']} · Tayang perdana"
+                    sub_html = f"<span class='mf-orange-dot'>●</span> {row_dict['Tahun']} · Perdana"
                 else:
-                    sub_html = f"<span class='mf-orange-dot'>●</span> {row_dict['Tahun']} · Rilis baru"
+                    sub_html = f"<span class='mf-orange-dot'>●</span> {row_dict['Tahun']} · Baru"
+
+                title_style = " style='font-size:0.8rem;line-height:1.25;'" if compact else ""
+                sub_style = " style='font-size:0.71rem;margin-bottom:0.25rem;'" if compact else ""
 
                 st.markdown(
                     "<div class='mf-poster-card'>"
                     f"<div class='mf-poster-frame'><img src='data:image/jpeg;base64,{b64}' alt='Poster {clean_title}' /></div>"
-                    f"<div class='mf-poster-title'>{short_title}</div>"
-                    f"<div class='mf-poster-sub'>{sub_html}</div>"
+                    f"<div class='mf-poster-title'{title_style}>{short_title}</div>"
+                    f"<div class='mf-poster-sub'{sub_style}>{sub_html}</div>"
                     "</div>",
                     unsafe_allow_html=True,
                 )
 
-                if is_warm and on_add_watch_callback is not None:
+                if not is_live and on_add_watch_callback is not None:
                     b_l, b_r = st.columns(2, gap="small")
                     with b_l:
                         if st.button("Detail", key=f"{key_prefix}_det_{mid}_{row_dict['Rank']}", width="stretch"):
                             show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
                     with b_r:
-                        if st.button("Ditonton", key=f"{key_prefix}_add_{mid}_{row_dict['Rank']}", type="primary", width="stretch"):
+                        if st.button("Tonton", key=f"{key_prefix}_add_{mid}_{row_dict['Rank']}", type="primary", width="stretch"):
                             on_add_watch_callback(row_dict["Judul Film"])
                             st.rerun()
                 else:
                     if st.button("Detail film", key=f"{key_prefix}_det_{mid}_{row_dict['Rank']}", width="stretch"):
                         show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
+
+
+def _render_new_releases_panel(df: pd.DataFrame, key_prefix: str, on_add_watch_callback=None):
+    """Panel vertikal khusus rilis baru di sisi kanan (kartu menyatu dengan tombol bernuansa amber/emas)."""
+    for _, row in df.iterrows():
+        row_dict = row.to_dict()
+        is_live = "Live" in row_dict["Tipe"]
+        mid = int(row_dict["MovieID"])
+        clean_title = _normalize_movielens_title(row_dict["Judul Film"])
+        short_genre = " · ".join(str(row_dict["Genre"]).split("|")[:2])
+        tag_label = "Tayang perdana" if is_live else "Rilis baru"
+
+        poster_bytes = render_movie_poster_bytes(
+            title=row_dict["Judul Film"],
+            genres_str=row_dict["Genre"],
+            year=row_dict["Tahun"],
+            badge_text="",
+            badge_kind="new",
+            custom_image_bytes=row_dict.get("CustomPosterBytes") if is_live else None,
+        )
+        b64 = _bytes_to_b64(poster_bytes)
+
+        with st.container(border=True):
+            st.markdown(
+                "<div class='mf-new-item-row'>"
+                f"<div class='mf-new-thumb'><img src='data:image/jpeg;base64,{b64}' alt='Poster {clean_title}' /></div>"
+                "<div class='mf-new-meta'>"
+                f"<div class='mf-new-title'>{clean_title} <span style='color:#8E95A5;font-weight:500'>({row_dict['Tahun']})</span></div>"
+                f"<div class='mf-new-sub'>● {tag_label} · {short_genre}</div>"
+                f"<div class='mf-new-reason'>{row_dict['Alasan']}</div>"
+                "</div>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            if not is_live and on_add_watch_callback is not None:
+                b_l, b_r = st.columns(2, gap="small")
+                with b_l:
+                    if st.button("Detail", key=f"{key_prefix}_det_{mid}_{row_dict['Rank']}", width="stretch"):
+                        show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
+                with b_r:
+                    if st.button("Tonton", key=f"{key_prefix}_add_{mid}_{row_dict['Rank']}", type="primary", width="stretch"):
+                        on_add_watch_callback(row_dict["Judul Film"])
+                        st.rerun()
+            else:
+                if st.button("Detail film", key=f"{key_prefix}_det_{mid}_{row_dict['Rank']}", width="stretch"):
+                    show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
 
 
 # ==============================================================================
@@ -509,45 +576,65 @@ def render_home_tab(
 
     hb1, hb2, _ = st.columns([1.05, 1.05, 3.1], gap="small")
     with hb1:
-        if lead_is_warm and on_add_watch_callback is not None:
-            if st.button("Tandai sudah ditonton", key=f"hero_add_{lead['MovieID']}", type="primary", width="stretch"):
+        if not lead_is_live and on_add_watch_callback is not None:
+            if st.button("Tonton", key=f"hero_add_{lead['MovieID']}", type="primary", width="stretch"):
                 on_add_watch_callback(lead["Judul Film"])
                 st.rerun()
         else:
             if st.button("Lihat detail film", key=f"hero_det_{lead['MovieID']}", type="primary", width="stretch"):
                 show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
     with hb2:
-        if lead_is_warm and on_add_watch_callback is not None:
+        if not lead_is_live and on_add_watch_callback is not None:
             if st.button("Lihat detail film", key=f"hero_det_sec_{lead['MovieID']}", width="stretch"):
                 show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
 
-    # 2. Strip Baru Masuk Katalog
-    if not new_releases_df.empty:
+    # 2. Layout Bersebelahan (Rasio ~70% Kiri : ~30% Kanan) dengan gaya visual kontras
+    #    Kiri = Grid Poster 4 kolom (utuh 2:3) | Kanan = Panel Feed Vertikal Rilis Baru
+    st.markdown("<div style='height:0.35rem'></div>", unsafe_allow_html=True)
+    col_left, col_right = st.columns([2.35, 1.0], gap="medium")
+
+    new_show_df = new_releases_df.head(5)
+
+    with col_left:
         st.markdown(
-            "<div class='mf-section-bar'>"
-            "<div><span class='mf-bar-accent-orange'></span><h3 class='mf-section-heading'>Baru masuk katalog</h3></div>"
-            "<p class='mf-section-sub'>Rilis Baru</p>"
+            "<div class='mf-section-bar' style='margin-top:0.1rem;margin-bottom:0.55rem'>"
+            "<div><span class='mf-bar-accent-red'></span><h3 class='mf-section-heading'>Pilihan terbaik untuk kamu</h3></div>"
+            f"<p class='mf-section-sub'>Top {len(unified_df)} rekomendasi</p>"
             "</div>",
             unsafe_allow_html=True,
         )
-        _render_poster_grid(new_releases_df, key_prefix="newstrip", cols_per_row=5, on_add_watch_callback=None)
+        _render_poster_grid(
+            unified_df,
+            key_prefix="main",
+            cols_per_row=4,
+            on_add_watch_callback=on_add_watch_callback,
+            compact=True,
+        )
 
-    # 3. Grid Utama Terpadu 5 Kolom + Tombol Muat Lebih Banyak di Bawah
-    st.markdown(
-        "<div class='mf-section-bar'>"
-        "<div><span class='mf-bar-accent-red'></span><h3 class='mf-section-heading'>Pilihan terbaik untuk kamu</h3></div>"
-        f"<p class='mf-section-sub'>Top {len(unified_df)} rekomendasi</p>"
-        "</div>",
-        unsafe_allow_html=True,
-    )
-    _render_poster_grid(unified_df, key_prefix="main", cols_per_row=5, on_add_watch_callback=on_add_watch_callback)
+        if top_k < 20:
+            _, mid_btn, _ = st.columns([1.4, 1.2, 1.4])
+            with mid_btn:
+                if st.button("Muat 4 film lainnya", key="home_load_more", width="stretch"):
+                    st.session_state["cards_per_row"] = min(20, int(top_k) + 4)
+                    st.rerun()
 
-    if top_k < 20:
-        _, mid_btn, _ = st.columns([2, 1, 2])
-        with mid_btn:
-            if st.button("Muat 5 film lainnya", key="home_load_more", width="stretch"):
-                st.session_state["cards_per_row"] = min(20, int(top_k) + 5)
-                st.rerun()
+    with col_right:
+        with st.container(key="new_releases_panel"):
+            st.markdown(
+                "<div class='mf-new-panel-head'>"
+                "<div class='mf-new-panel-title'>Baru masuk katalog</div>"
+                f"<span class='mf-new-panel-badge'>{len(new_show_df)} Rilis Baru</span>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            if not new_show_df.empty:
+                _render_new_releases_panel(
+                    new_show_df,
+                    key_prefix="newstrip",
+                    on_add_watch_callback=on_add_watch_callback,
+                )
+            else:
+                st.info("Belum ada film rilis baru yang tersedia.")
 
 
 # ==============================================================================

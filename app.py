@@ -411,6 +411,110 @@ div.stButton > button[kind="primary"]:hover {
     font-size: 0.72rem;
 }
 
+/* Right-Side Compact New Releases Panel (Distinct Warm Amber/Gold Accent) */
+.st-key-new_releases_panel {
+    background: #13161F;
+    border: 1px solid #262C3C;
+    border-radius: 12px;
+    padding: 0.75rem 0.75rem 0.45rem 0.75rem;
+}
+.st-key-new_releases_panel div.stButton > button {
+    min-height: 1.85rem !important;
+    padding: 0.2rem 0.55rem !important;
+    font-size: 0.75rem !important;
+    border-radius: 6px !important;
+}
+.st-key-new_releases_panel div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+    border: 1px solid #F59E0B !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(217, 119, 6, 0.22) !important;
+}
+.st-key-new_releases_panel div.stButton > button[kind="primary"]:hover {
+    background: linear-gradient(135deg, #B45309 0%, #92400E 100%) !important;
+    border-color: #FCD34D !important;
+}
+.st-key-new_releases_panel div.stButton > button[kind="secondary"] {
+    background-color: transparent !important;
+    border: 1px solid #3A4154 !important;
+    color: #CBD2E1 !important;
+}
+.st-key-new_releases_panel div.stButton > button[kind="secondary"]:hover {
+    background-color: #1F2433 !important;
+    border-color: #F59E0B !important;
+    color: #FFFFFF !important;
+}
+.mf-new-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1px solid #242A3A;
+}
+.mf-new-panel-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0;
+}
+.mf-new-panel-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #FCD34D;
+    background: rgba(217, 119, 6, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 999px;
+    padding: 0.14rem 0.5rem;
+}
+.mf-new-item-row {
+    display: flex;
+    gap: 0.68rem;
+    align-items: center;
+    margin-bottom: 0.35rem;
+}
+.mf-new-thumb {
+    flex: 0 0 58px;
+    width: 58px;
+    aspect-ratio: 2 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #2C3244;
+    background: #111319;
+}
+.mf-new-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.mf-new-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.mf-new-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #F4F4F6;
+    line-height: 1.22;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mf-new-sub {
+    font-size: 0.7rem;
+    color: #FCD34D;
+    margin-top: 0.12rem;
+}
+.mf-new-reason {
+    font-size: 0.7rem;
+    color: #9DA4B4;
+    margin-top: 0.14rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* Detail Dialog 2-Column Specs */
 .mf-detail-title {
     font-size: clamp(1.25rem, 2vw, 1.8rem);
@@ -753,7 +857,7 @@ def initialize_system():
     }
 
 
-def _build_active_user_vector(state: dict, warm_catalog_df, num_items: int):
+def _build_active_user_vector(state: dict, all_movies_df, num_items: int):
     account_mode = st.session_state["account_mode"]
     x_u = np.zeros(num_items, dtype=np.float32)
     is_user_cold_start = False
@@ -761,17 +865,25 @@ def _build_active_user_vector(state: dict, warm_catalog_df, num_items: int):
 
     if account_mode == "Akun Saya":
         chosen_titles = st.session_state["watchlist_titles"]
-        chosen_rows = warm_catalog_df[warm_catalog_df["TitleRaw"].isin(chosen_titles)]
+        chosen_rows = all_movies_df[all_movies_df["TitleRaw"].isin(chosen_titles)]
         x_u[chosen_rows["i_idx"].values] = 1.0
         profile_desc = f"Akun Saya ({len(chosen_rows)} film ditonton)"
     else:
-        is_user_cold_start = True
         g_c = st.session_state["demo_gender"]
         a_c = st.session_state["demo_age"]
         o_c = st.session_state["demo_occ"]
         demo_label = f"{GENDER_MAP[g_c]}, {AGE_MAP[a_c]}, {OCCUPATION_MAP[o_c]}"
-        x_u = state["user_aligner"].infer_initial_user_vector(g_c, a_c, o_c, top_seed_items=15)
-        profile_desc = f"Akun Baru · {demo_label}"
+        new_watched = st.session_state.get("new_user_watchlist", [])
+
+        if len(new_watched) == 0:
+            is_user_cold_start = True
+            x_u = state["user_aligner"].infer_initial_user_vector(g_c, a_c, o_c, top_seed_items=15)
+            profile_desc = f"Akun Baru (0 film) · {demo_label}"
+        else:
+            is_user_cold_start = False
+            chosen_rows = all_movies_df[all_movies_df["TitleRaw"].isin(new_watched)]
+            x_u[chosen_rows["i_idx"].values] = 1.0
+            profile_desc = f"Akun Baru ({len(chosen_rows)} film ditonton)"
 
     return x_u, is_user_cold_start, demo_label, profile_desc
 
@@ -785,8 +897,10 @@ def main():
     warm_catalog_df = movies[movies["ColdSplitRole"] == "train_warm"]
     selectable_titles = warm_catalog_df["TitleRaw"].tolist()
     selectable_set = set(selectable_titles)
+    all_watchable_titles = movies[movies["ColdSplitRole"] != "val_cold"]["TitleRaw"].tolist()
+    all_watchable_set = set(all_watchable_titles)
 
-    # Inisialisasi session state agar konsisten lintas 4 tab top-bar
+    # Inisialisasi session state agar konsisten lintas tab top-bar
     if "active_tab" not in st.session_state:
         st.session_state["active_tab"] = "Beranda"
     if "account_mode" not in st.session_state:
@@ -801,17 +915,33 @@ def main():
         st.session_state["watchlist_titles"] = [
             t for t in PRESET_WATCHLISTS["Animasi & Keluarga"] if t in selectable_set
         ]
+    if "new_user_watchlist" not in st.session_state:
+        st.session_state["new_user_watchlist"] = []
     if "injected_movie" not in st.session_state:
         st.session_state["injected_movie"] = None
     if "prev_search" not in st.session_state:
         st.session_state["prev_search"] = ""
 
+    if st.session_state.pop("pending_reset_new_user", False):
+        st.session_state["new_user_watchlist"] = []
+
     pending_movie = st.session_state.pop("pending_add_movie", None)
-    if pending_movie and pending_movie in selectable_set and pending_movie not in st.session_state["watchlist_titles"]:
-        st.session_state["watchlist_titles"] = [*st.session_state["watchlist_titles"], pending_movie]
+    if pending_movie and pending_movie in all_watchable_set:
+        if st.session_state["account_mode"] == "Akun Saya":
+            if pending_movie not in st.session_state["watchlist_titles"]:
+                st.session_state["watchlist_titles"] = [*st.session_state["watchlist_titles"], pending_movie]
+                st.toast(f"Menonton '{pending_movie}'. Rekomendasi diperbarui!")
+        else:
+            was_zero = len(st.session_state["new_user_watchlist"]) == 0
+            if pending_movie not in st.session_state["new_user_watchlist"]:
+                st.session_state["new_user_watchlist"] = [*st.session_state["new_user_watchlist"], pending_movie]
+                if was_zero:
+                    st.toast(f"Menonton '{pending_movie}'! Rekomendasi kini beralih berdasarkan film yang ditonton.")
+                else:
+                    st.toast(f"Menonton '{pending_movie}'. Rekomendasi diperbarui!")
 
     if "cards_per_row" not in st.session_state:
-        st.session_state["cards_per_row"] = 10
+        st.session_state["cards_per_row"] = 8
 
     # ==========================================================================
     # TOP NAVIGATION BAR (Logo + 3 Tab + Search + Popover Akun)
@@ -857,10 +987,11 @@ def main():
             st.session_state["prev_search"] = ""
 
     with nav_acct:
+        new_w_count = len(st.session_state["new_user_watchlist"])
         acct_label = (
             f"Akun ({len(st.session_state['watchlist_titles'])})"
             if st.session_state["account_mode"] == "Akun Saya"
-            else "Akun Baru"
+            else (f"Akun Baru ({new_w_count})" if new_w_count > 0 else "Akun Baru")
         )
         with st.popover(acct_label, width="stretch"):
             chosen_acct = st.segmented_control(
@@ -886,32 +1017,50 @@ def main():
                             st.rerun()
                 st.multiselect(
                     "Riwayat tontonan saya",
-                    options=selectable_titles,
+                    options=all_watchable_titles,
                     key="watchlist_titles",
                     placeholder="Tambah film yang pernah ditonton...",
                 )
             else:
-                st.caption("Profil pengguna baru tanpa riwayat tontonan (0 film):")
+                if new_w_count == 0:
+                    st.caption("Profil pengguna baru (0 film) — rekomendasi saat ini berbasis metadata demografi:")
+                else:
+                    st.caption(
+                        f"Akun baru telah menonton {new_w_count} film — rekomendasi kini berbasis tontonan "
+                        "(bukan metadata demografi lagi):"
+                    )
+                    st.multiselect(
+                        "Film yang baru ditonton",
+                        options=all_watchable_titles,
+                        key="new_user_watchlist",
+                    )
+                    if st.button("Reset ke 0 film (mode demografi)", key="reset_new_user_btn", width="stretch"):
+                        st.session_state["pending_reset_new_user"] = True
+                        st.rerun()
+
                 g_keys = list(GENDER_MAP.keys())
                 a_keys = sorted(AGE_MAP.keys())
                 o_keys = sorted(OCCUPATION_MAP.keys())
                 st.session_state["demo_gender"] = st.selectbox(
                     "Gender", options=g_keys, format_func=lambda k: GENDER_MAP[k],
                     index=g_keys.index(st.session_state["demo_gender"]),
+                    disabled=new_w_count > 0,
                 )
                 st.session_state["demo_age"] = st.selectbox(
                     "Kelompok usia", options=a_keys, format_func=lambda k: AGE_MAP[k],
                     index=a_keys.index(st.session_state["demo_age"]),
+                    disabled=new_w_count > 0,
                 )
                 st.session_state["demo_occ"] = st.selectbox(
                     "Pekerjaan", options=o_keys, format_func=lambda k: OCCUPATION_MAP[k],
                     index=o_keys.index(st.session_state["demo_occ"]),
+                    disabled=new_w_count > 0,
                 )
 
     st.markdown("<div class='mf-nav-divider'></div>", unsafe_allow_html=True)
 
     def add_movie_to_watchlist(movie_title: str):
-        if movie_title in selectable_set and movie_title not in st.session_state["watchlist_titles"]:
+        if movie_title in all_watchable_set:
             st.session_state["pending_add_movie"] = movie_title
 
     active_tab = st.session_state["active_tab"]
@@ -921,8 +1070,36 @@ def main():
     # ==========================================================================
     if active_tab == "Beranda":
         x_u, is_user_cold_start, demo_label, _ = _build_active_user_vector(
-            state, warm_catalog_df, num_items
+            state, movies, num_items
         )
+        if st.session_state["account_mode"] == "Akun Baru (0 film)":
+            if is_user_cold_start:
+                st.markdown(
+                    f"<div class='mf-active-strip'>"
+                    f"<div><strong>Mode Akun Baru (0 film)</strong> · Rekomendasi awal berdasarkan metadata demografi ({demo_label}). "
+                    f"Klik tombol <strong>Tonton</strong> pada film mana pun untuk beralih ke rekomendasi berbasis tontonan.</div>"
+                    f"<span class='mf-active-pill'>Berbasis Metadata User</span>"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+            else:
+                watched_n = len(st.session_state["new_user_watchlist"])
+                st_c1, st_c2 = st.columns([5.2, 1.0], gap="small", vertical_alignment="center")
+                with st_c1:
+                    st.markdown(
+                        f"<div class='mf-active-strip' style='margin-bottom:0'>"
+                        f"<div><strong>Akun Baru ({watched_n} film ditonton)</strong> · Rekomendasi sekarang dihitung dari film yang kamu tonton "
+                        f"(bukan metadata demografi lagi).</div>"
+                        f"<span class='mf-active-pill'>Berbasis Film Ditonton</span>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+                with st_c2:
+                    if st.button("Reset 0 film", key="strip_reset_new_user", width="stretch"):
+                        st.session_state["pending_reset_new_user"] = True
+                        st.rerun()
+                st.markdown("<div style='height:0.45rem'></div>", unsafe_allow_html=True)
+
         if x_u.sum() == 0 and not search_query.strip():
             st.info("Buka menu Akun di kanan atas untuk memilih film yang pernah ditonton.")
         else:
@@ -938,7 +1115,7 @@ def main():
                 injected_movie=st.session_state["injected_movie"],
                 is_user_cold_start=is_user_cold_start,
                 demo_label=demo_label,
-                on_add_watch_callback=add_movie_to_watchlist if st.session_state["account_mode"] == "Akun Saya" else None,
+                on_add_watch_callback=add_movie_to_watchlist,
                 search_query=search_query,
             )
 
