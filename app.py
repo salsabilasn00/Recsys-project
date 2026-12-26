@@ -943,9 +943,7 @@ def main():
     if "cards_per_row" not in st.session_state:
         st.session_state["cards_per_row"] = 8
 
-    # ==========================================================================
-    # TOP NAVIGATION BAR (Logo + 3 Tab + Search + Popover Akun)
-    # ==========================================================================
+    # Top navigation bar: logo, 3 tabs, search, and account popover
     nav_logo, nav_b1, nav_b2, nav_b3, nav_search, nav_acct = st.columns(
         [1.8, 0.78, 0.78, 0.82, 1.72, 1.02], gap="small", vertical_alignment="center"
     )
@@ -1023,11 +1021,11 @@ def main():
                 )
             else:
                 if new_w_count == 0:
-                    st.caption("Profil pengguna baru (0 film) — rekomendasi saat ini berbasis metadata demografi:")
+                    st.caption("Profil pengguna baru (0 film): rekomendasi saat ini berbasis metadata demografi.")
                 else:
                     st.caption(
-                        f"Akun baru telah menonton {new_w_count} film — rekomendasi kini berbasis tontonan "
-                        "(bukan metadata demografi lagi):"
+                        f"Akun baru telah menonton {new_w_count} film: rekomendasi kini berbasis tontonan "
+                        "(bukan metadata demografi lagi)."
                     )
                     st.multiselect(
                         "Film yang baru ditonton",
@@ -1065,9 +1063,7 @@ def main():
 
     active_tab = st.session_state["active_tab"]
 
-    # ==========================================================================
-    # RENDER HALAMAN SESUAI TAB AKTIF
-    # ==========================================================================
+    # Render halaman sesuai tab aktif
     if active_tab == "Beranda":
         x_u, is_user_cold_start, demo_label, _ = _build_active_user_vector(
             state, movies, num_items

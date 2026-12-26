@@ -11,7 +11,7 @@ Referensi Paper MARec (Monteil et al., 2024):
 Peningkatan:
 1. Exact Per-Item Weighting W_i (Eq. 11 eksak via Woodbury Matrix Identity):
    X^T W_i X = w1 * (X^T X) + (w0 - w1) * (X_{U_i}^T X_{U_i})
-2. Novelty — Time-Aware Recency Weighting pada matriks interaksi X berbasis timestamp.
+2. Time-Aware Recency Weighting pada matriks interaksi X berbasis timestamp.
 """
 
 import os
@@ -179,7 +179,7 @@ class MARecWarmEngine:
             numer = self.gamma1 * np.sum(inv_A0 * RHS.T, axis=1)
             Theta = Theta0 - inv_A0 * (numer / denom)[np.newaxis, :]
         else:
-            # Versi EKSAK Eq. 11 paper: precompute W_all, K_gram, dan X_Theta0 sekali saja!
+            # Precompute W_all, K_gram, dan X_Theta0 sekali untuk solver eksak Eq. 11
             W_all = (X_csr @ inv_A0).astype(np.float32)
             K_gram = (X_csr @ W_all.T).astype(np.float32)
             X_Theta0 = (X_csr @ Theta0).astype(np.float32)

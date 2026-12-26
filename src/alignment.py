@@ -1,13 +1,11 @@
 """
-[SHARED MODULE] Tahap 2 (Embedding Model) & Tahap 3 (Alignment Model)
+[MODULE] Tahap 2 (Embedding Model) & Tahap 3 (Alignment Model)
 Referensi: Monteil et al. (2024), Section 3.2, 3.3, & 4.4 (Persamaan 4, 5, dan 6).
 
-Upgrade Paper-Faithful + Novelty:
 1. Pretrained Sentence-BERT (all-MiniLM-L6-v2) untuk representasi semantik teks (Tabel 4-5 paper).
 2. Auto-Generated Semantic Vibe Tags via zero-shot semantic matching (menjawab Future Work hal. 8).
 3. Multi-hot Genre + Tahun/Dekade tetap terpisah dari teks (sesuai temuan Tabel 4 paper).
-4. Dukungan otomatis metadata kaya & CLIP poster embedding jika dataset Kaggle
-   (movielens-1m-with-posters-and-metadata) tersedia di dataset/ml-1m/.
+4. Dukungan otomatis metadata kaya & CLIP poster embedding.
 """
 
 import io
@@ -77,7 +75,6 @@ CINEMA_VIBE_TAGS = [
 _ST_MODEL_INSTANCE = None
 _CLIP_MODEL_INSTANCE = None
 
-
 def _get_st_model():
     global _ST_MODEL_INSTANCE
     if _ST_MODEL_INSTANCE is None:
@@ -85,7 +82,6 @@ def _get_st_model():
 
         _ST_MODEL_INSTANCE = SentenceTransformer(ST_MODEL_NAME, device="cpu")
     return _ST_MODEL_INSTANCE
-
 
 def _get_clip_model():
     global _CLIP_MODEL_INSTANCE
@@ -95,7 +91,6 @@ def _get_clip_model():
         _CLIP_MODEL_INSTANCE = SentenceTransformer("clip-ViT-B-32", device="cpu")
     return _CLIP_MODEL_INSTANCE
 
-
 def _normalize_title_text(raw_title: str) -> str:
     clean = re.sub(r"\s*\(\d{4}\)\s*$", "", str(raw_title)).strip()
     match = re.match(r"^(.*),\s*(The|A|An)$", clean, flags=re.IGNORECASE)
@@ -103,12 +98,7 @@ def _normalize_title_text(raw_title: str) -> str:
         return f"{match.group(2)} {match.group(1)}".strip()
     return clean
 
-
 def _load_optional_kaggle_metadata(movies: pd.DataFrame, data_dir: str = os.path.join("dataset", "ml-1m")):
-    """
-    Jika user menaruh CSV metadata kaya dari Kaggle (movielens-1m-with-posters-and-metadata)
-    di dataset/ml-1m/, gabungkan overview/cast/director secara otomatis.
-    """
     candidates = [
         "movies_metadata.csv",
         "ml1m_metadata.csv",
@@ -136,7 +126,6 @@ def _load_optional_kaggle_metadata(movies: pd.DataFrame, data_dir: str = os.path
                 continue
     return None
 
-
 def _build_rich_text_descriptions(movies: pd.DataFrame) -> list[str]:
     """Menyusun teks deskriptif film untuk di-encode oleh Sentence-BERT."""
     extra_texts = _load_optional_kaggle_metadata(movies)
@@ -151,7 +140,6 @@ def _build_rich_text_descriptions(movies: pd.DataFrame) -> list[str]:
             base = f"{base} {extra_texts[idx].strip()[:400]}"
         descriptions.append(base)
     return descriptions
-
 
 def _compute_or_load_st_embeddings(movies: pd.DataFrame, cache_path: str = ST_CACHE_PATH):
     """Menghitung atau memuat embedding Sentence-BERT untuk seluruh katalog + tag vibe."""
@@ -194,7 +182,6 @@ def _compute_or_load_st_embeddings(movies: pd.DataFrame, cache_path: str = ST_CA
     np.save(tag_cache_path, z_tags)
     return z_st, z_tags
 
-
 def _load_optional_clip_embeddings(num_items: int, cache_path: str = CLIP_CACHE_PATH):
     """Memuat CLIP poster embeddings jika sudah diekstrak dari dataset poster Kaggle."""
     if os.path.exists(cache_path):
@@ -202,7 +189,6 @@ def _load_optional_clip_embeddings(num_items: int, cache_path: str = CLIP_CACHE_
         if z_clip.shape[0] == num_items:
             return z_clip.astype(np.float32)
     return None
-
 
 def get_movie_semantic_tags(item_idx: int, embeddings: dict, top_n: int = 4) -> list[str]:
     """Mengembalikan daftar label semantic vibe tags teratas untuk 1 film (untuk UI & penjelasan)."""
@@ -212,7 +198,6 @@ def get_movie_semantic_tags(item_idx: int, embeddings: dict, top_n: int = 4) -> 
     row = z_tags[item_idx]
     top_idx = np.argsort(-row)[:top_n]
     return [CINEMA_VIBE_TAGS[i] for i in top_idx if row[i] > 0.15]
-
 
 def extract_item_embeddings(
     movies: pd.DataFrame,
@@ -225,8 +210,8 @@ def extract_item_embeddings(
     - Atribut 2: Judul (TF-IDF, tetap disimpan untuk perbandingan ablasi BoW)
     - Atribut 3: Tahun & Dekade Rilis (One-Hot / Multi-Hot)
     - Atribut 4 (Paper Tabel 4-5): Sentence-BERT (all-MiniLM-L6-v2)
-    - Atribut 5 (Novelty Future Work Hal. 8): Auto-Generated Semantic Vibe Tags
-    - Atribut 6 (Opsional Paper Tabel 6): CLIP Poster Embeddings (jika tersedia)
+    - Atribut 5 (Future Work Hal. 8): Auto-Generated Semantic Vibe Tags
+    - Atribut 6 (Paper Tabel 6): CLIP Poster Embeddings
     """
     mlb_genre = MultiLabelBinarizer(sparse_output=False)
     z_genres = mlb_genre.fit_transform(movies["GenreList"]).astype(np.float32)
@@ -269,7 +254,6 @@ def extract_item_embeddings(
         },
     }
 
-
 def smoothed_cosine_similarity(z_k: np.ndarray, delta: float = 5.0) -> np.ndarray:
     """
     Persamaan (4): Smoothed Cosine Similarity per atribut metadata ke-k.
@@ -279,7 +263,6 @@ def smoothed_cosine_similarity(z_k: np.ndarray, delta: float = 5.0) -> np.ndarra
     norms = np.linalg.norm(z_k, axis=1, keepdims=True)
     denom = (norms @ norms.T) + delta
     return (dots / denom).astype(np.float32)
-
 
 def compute_blended_similarity(
     embeddings: dict,
@@ -354,7 +337,6 @@ def compute_blended_similarity(
             pair_idx += 1
 
     return G_total.astype(np.float32)
-
 
 def compute_new_item_blended_similarity(
     clean_title: str,
@@ -461,7 +443,6 @@ def compute_new_item_blended_similarity(
             pair_idx += 1
 
     return g_total.astype(np.float32)
-
 
 def compute_popularity_penalty_dr(
     X_train,

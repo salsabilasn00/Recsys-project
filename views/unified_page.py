@@ -454,9 +454,6 @@ def _render_new_releases_panel(df: pd.DataFrame, key_prefix: str, on_add_watch_c
                     show_movie_detail_dialog(row_dict, on_add_watch_callback=on_add_watch_callback)
 
 
-# ==============================================================================
-# TAB 1: BERANDA PENONTON + PENCARIAN KATALOG
-# ==============================================================================
 def render_home_tab(
     x_u: np.ndarray,
     unified_engine,
@@ -525,7 +522,7 @@ def render_home_tab(
         st.info("Belum ada film yang bisa direkomendasikan dari riwayat saat ini.")
         return
 
-    # 1. Full-Bleed Blurred Poster Cinema Hero
+    # Hero banner poster utama
     lead = unified_df.iloc[0].to_dict()
     lead_is_warm = lead["Tipe"] == "Warm-Start"
     lead_is_live = "Live" in lead["Tipe"]
@@ -588,8 +585,7 @@ def render_home_tab(
             if st.button("Lihat detail film", key=f"hero_det_sec_{lead['MovieID']}", width="stretch"):
                 show_movie_detail_dialog(lead, on_add_watch_callback=on_add_watch_callback)
 
-    # 2. Layout Bersebelahan (Rasio ~70% Kiri : ~30% Kanan) dengan gaya visual kontras
-    #    Kiri = Grid Poster 4 kolom (utuh 2:3) | Kanan = Panel Feed Vertikal Rilis Baru
+    # Layout 70/30: grid rekomendasi 4 kolom di kiri, panel rilis baru di kanan
     st.markdown("<div style='height:0.35rem'></div>", unsafe_allow_html=True)
     col_left, col_right = st.columns([2.35, 1.0], gap="medium")
 
@@ -637,9 +633,6 @@ def render_home_tab(
                 st.info("Belum ada film rilis baru yang tersedia.")
 
 
-# ==============================================================================
-# TAB 2: STUDIO ADMIN (PENGELOLA KATALOG & RILIS FILM BARU)
-# ==============================================================================
 def render_studio_tab(
     unified_engine,
     cold_split: dict,
@@ -819,7 +812,7 @@ def render_studio_tab(
         )
         g_new = g_new_raw / G_scale
 
-        # 1. Film katalog terdekat secara murni berdasarkan metadata alignment (poster + judul)
+        # Film katalog terdekat berdasarkan alignment metadata (poster + judul)
         top_warm_pos = np.argsort(-g_new[warm_indices])[:4]
         aligned_meta = []
         for p in top_warm_pos:
@@ -831,7 +824,7 @@ def render_studio_tab(
                 "year": wm["Year"],
             })
 
-        # 2. Prediksi jangkauan ke 4 segmen audiens penonton
+        # Prediksi jangkauan ke 4 segmen audiens penonton
         seg_rows = []
         warm_catalog_df = movies[warm_mask]
         for seg_name, seg_titles in audience_segments.items():
@@ -917,9 +910,6 @@ def render_studio_tab(
         )
 
 
-# ==============================================================================
-# TAB 3: EVALUASI (PERBANDINGAN WARM vs COLD + CONTOH PERHITUNGAN NYATA)
-# ==============================================================================
 def render_evaluation_tab(
     warm_engine_exact,
     warm_engine_time,

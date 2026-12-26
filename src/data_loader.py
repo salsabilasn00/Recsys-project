@@ -1,14 +1,14 @@
 """
-[SHARED MODULE] Data Loader & Official Split Generator (Cold Split & Warm Split)
+[MODULE] Data Loader & Official Split Generator (Cold Split & Warm Split)
 Referensi: Monteil et al. (2024), "MARec: Metadata Alignment for cold-start Recommendation", Section 4.1.
 
-- Cold Split (Bagian Cold-Start):
+- Cold Split (Cold-Start):
   Membagi 3.706 item aktif secara acak (seed=42) menjadi:
   * 60% Train Warm Items (2.224 item)
   * 20% Cold Validation Items (741 item, 0 klik di training)
   * 20% Cold Test Items (741 item, 0 klik di training)
 
-- Warm Split (Bagian Warm-Start - Ase):
+- Warm Split (Warm-Start):
   Menggunakan protokol Leave-One-Out (LOO) pada MovieLens 1M (Tabel 2, Section 4.1):
   * Seluruh user memiliki >= 20 interaksi.
   * Diurutkan berdasarkan Timestamp per user:
@@ -17,7 +17,6 @@ Referensi: Monteil et al. (2024), "MARec: Metadata Alignment for cold-start Reco
     - Seluruh klik sebelumnya -> train_warm_loo.csv (988.129 interaksi)
   * Disertai 100 random negative samples per user (warm_negatives_100.csv) untuk evaluasi HR@10 & NDCG@10.
 """
-
 import os
 import re
 import numpy as np
@@ -27,7 +26,6 @@ from scipy import sparse
 DATA_DIR = os.path.join("dataset", "ml-1m")
 COLD_SPLIT_DIR = os.path.join(DATA_DIR, "cold_split")
 WARM_SPLIT_DIR = os.path.join(DATA_DIR, "warm_split")
-
 
 def load_movielens_1m(data_dir: str = DATA_DIR):
     """Membaca dataset mentah MovieLens 1M (6.040 user, 3.706 item aktif, 1.000.209 interaksi)."""
@@ -57,7 +55,7 @@ def load_movielens_1m(data_dir: str = DATA_DIR):
         encoding="latin-1",
     )
 
-    # Filter hanya item aktif yang memiliki interaksi (3.706 item, sesuai Tabel 2 Paper MARec)
+    # Filter hanya item aktif yang memiliki interaksi
     active_movie_ids = np.sort(ratings["MovieID"].unique())
     movies = movies[movies["MovieID"].isin(active_movie_ids)].copy()
     movies = movies.sort_values("MovieID").reset_index(drop=True)
@@ -84,7 +82,6 @@ def load_movielens_1m(data_dir: str = DATA_DIR):
     movies["i_idx"] = movies["MovieID"].map(movie2idx)
 
     return movies, ratings, users, user2idx, movie2idx
-
 
 def build_cold_split(movies: pd.DataFrame, ratings: pd.DataFrame, seed: int = 42, save_csv: bool = False):
     """Membangun matriks Cold-Start Item Split (60% Train Warm / 20% Val Cold / 20% Test Cold)."""
@@ -158,7 +155,6 @@ def build_cold_split(movies: pd.DataFrame, ratings: pd.DataFrame, seed: int = 42
         "warm_mask": warm_mask,
     }
 
-
 def build_warm_split(movies: pd.DataFrame, ratings: pd.DataFrame, seed: int = 42, save_csv: bool = False):
     """
     Membangun matriks Warm-Start Leave-One-Out (LOO) Split sesuai Section 4.1 Paper MARec:
@@ -221,7 +217,6 @@ def build_warm_split(movies: pd.DataFrame, ratings: pd.DataFrame, seed: int = 42
         "test_df": test_df,
         "neg_samples": neg_samples,
     }
-
 
 if __name__ == "__main__":
     print("Memuat MovieLens 1M dan menyiapkan kedua split (Cold Split & Warm Split)...")

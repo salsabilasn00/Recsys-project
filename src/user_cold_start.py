@@ -1,5 +1,5 @@
 """
-[NOVELTY — DUAL COLD-START] User-Side Cold-Start Alignment via Demografi (users.dat)
+Dual Cold-Start: User-side cold-start alignment via demografi (users.dat).
 Memperluas framework MARec agar tidak hanya menangani Item Cold-Start (film baru 0 klik),
 tetapi juga User Cold-Start (penonton baru 0 riwayat tontonan) menggunakan atribut
 Gender, Kelompok Usia (Age), dan Pekerjaan (Occupation) dari MovieLens 1M.

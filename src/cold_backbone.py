@@ -43,12 +43,12 @@ class MARecColdEngine:
         eye = np.eye(num_items, dtype=np.float32)
         XtX = (X_train.T @ X_train).toarray().astype(np.float32)
 
-        # 1. Baseline Pure EASE (CF Murni, alpha = 0 -> tanpa Metadata Alignment)
+        # Baseline Pure EASE (alpha = 0, tanpa metadata alignment)
         P_ease = np.linalg.inv(XtX + self.lambda1 * eye)
         Theta_ease = P_ease / (-np.diag(P_ease))[np.newaxis, :]
         np.fill_diagonal(Theta_ease, 0.0)
 
-        # 2. MARec Full Closed-Form (Persamaan 9, alpha > 0)
+        # MARec closed-form (Persamaan 9, alpha > 0)
         Xt_fA = self.alpha * (XtX @ G) * d_vec[np.newaxis, :]
         A = XtX + Xt_fA
         P = np.linalg.inv(A + self.lambda1 * eye)
